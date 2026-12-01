@@ -40,3 +40,25 @@ export async function listScenes(hass: Hass, device: Device): Promise<SceneList>
   if (!Array.isArray(result.scenes)) throw new Error("Invalid scene response");
   return result;
 }
+
+export type CardConfig = { type?: string; entity?: string; name?: string };
+export function selectableDevices(devices: Device[]): Device[] {
+  return devices.filter(d => typeof d.entity_id === "string" && d.entity_id.startsWith("light."));
+}
+export function canWrite(device?: Device, library?: SceneList, state?: {state: string}): boolean {
+  return !!(device?.available && device.can_control && library?.can_control && state?.state && ["on","off"].includes(state.state));
+}
+export class CommandGate {
+  private pending = false;
+  get busy() { return this.pending; }
+  async run<T>(allowed: boolean, action: () => Promise<T>): Promise<T> {
+    if (!allowed) throw new Error("Control unavailable");
+    if (this.pending) throw new Error("Command already pending");
+    this.pending=true;
+    try { return await action(); } finally { this.pending=false; }
+  }
+}
+export async function lightCommand(hass: Hass, device: Device, action: "turn_on" | "turn_off", data: Record<string,unknown> = {}) {
+  if (!device.entity_id || !device.available || !device.can_control) throw new Error("Control unavailable");
+  return hass.callWS({type:"call_service",domain:"light",service:action,service_data:data,target:{entity_id:device.entity_id}});
+}

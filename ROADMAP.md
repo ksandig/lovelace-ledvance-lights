@@ -1,7 +1,7 @@
 # E2c
 - E2c.0: approved design.
-- E2c.1: TypeScript/Lit foundation, CI, read-only API v1 prototype.
-- E2c.2: entity selection, state synchronization, permission/error handling, tested API service client.
+- E2c.1: completed; CI and live HA read-only prototype accepted (13/13, 2026-12-01).
+- E2c.2: visual card configuration (compatible light selector and optional name), state synchronization, permission/error handling, tested API service client. YAML remains supported.
 - E2c.3: power, white and colour controls; circular presets, integrated gradient tracks.
 - E2c.4: animated scene tiles, filtering and activation; reduced motion.
 - E2c.5: Basic scene editor.

@@ -1,45 +1,59 @@
 import { LitElement, html, css, nothing } from "lit";
-import { discover, listScenes, type Hass, type Device, type SceneList } from "./api";
+import { discover, listScenes, selectableDevices, canWrite, type Hass, type Device, type SceneList, type CardConfig } from "./api";
+import "./card-editor";
 import { strings } from "./localize";
 
 class LedvanceLightsCard extends LitElement {
   static properties = { hass: {attribute:false}, config: {state:true}, device:{state:true}, library:{state:true}, error:{state:true}, busy:{state:true} };
   declare hass?: Hass;
-  declare config?: {entity:string; name?:string};
+  declare config?: CardConfig;
   declare device?: Device;
   declare library?: SceneList;
   declare error: string;
   declare busy: boolean;
   private generation = 0;
+  private timer?: ReturnType<typeof setInterval>;
+  private queued = false;
+  static getConfigElement(){return document.createElement("ledvance-lights-card-editor");}
+  static async getStubConfig(hass:Hass):Promise<CardConfig>{
+    try { const devices=selectableDevices(await discover(hass)); return {entity:devices[0]?.entity_id??""}; }
+    catch {return {entity:""};}
+  }
   constructor() { super(); this.error=""; this.busy=false; }
-  setConfig(config: {entity:string; name?:string}) {
-    if (!config || typeof config.entity !== "string" || !config.entity.startsWith("light.")) throw new Error("A light entity is required");
-    this.generation++;
+  setConfig(config: CardConfig) {
+    if (!config || (config.entity && !config.entity.startsWith("light."))) throw new Error("A light entity is required");
+    this.generation++;this.queued=false;
     this.device=undefined; this.library=undefined; this.error=""; this.busy=false;
     this.config={...config};
   }
   getCardSize(){return 3;}
-  connectedCallback(){super.connectedCallback(); if(this.hass && this.config) void this.refresh();}
-  disconnectedCallback(){this.generation++; this.busy=false; super.disconnectedCallback();}
+  connectedCallback(){super.connectedCallback(); if(this.hass && this.config) void this.refresh(); this.timer=setInterval(()=>{if(!document.hidden)void this.refresh(false);},30000);}
+  disconnectedCallback(){this.generation++;this.queued=false;this.busy=false;clearInterval(this.timer);super.disconnectedCallback();}
   protected updated(changed: Map<PropertyKey,unknown>){
     if (changed.has("config") || (changed.has("hass") && !changed.get("hass"))) void this.refresh();
+    else if(changed.has("hass")&&this.config?.entity){
+      const previous=(changed.get("hass") as Hass|undefined)?.states[this.config.entity];
+      const next=this.hass?.states[this.config.entity];
+      if(previous?.state!==next?.state||previous?.attributes.effect!==next?.attributes.effect)void this.refresh(false);
+    }
   }
-  private async refresh(){
-    if(!this.isConnected || !this.hass || !this.config || this.busy) return;
+  private async refresh(queue=true){
+    if(!this.isConnected || !this.hass || !this.config?.entity) return;
+    if(this.busy){if(queue)this.queued=true;return;}
     const generation=++this.generation, hass=this.hass, entity=this.config.entity;
     this.busy=true; this.error="";
     try {
       const devices=await discover(hass);
       if(generation!==this.generation) return;
       this.device=devices.find(d=>d.entity_id===entity);
-      this.library=undefined;
+      if(!this.device || !this.device.storage_available)this.library=undefined;
       if(this.device && this.device.storage_available) {
         const library=await listScenes(hass,this.device);
         if(generation===this.generation) this.library=library;
       }
     } catch {
       if(generation===this.generation) {this.device=undefined;this.library=undefined;this.error="api";}
-    } finally {if(generation===this.generation) this.busy=false;}
+    } finally {if(generation===this.generation){this.busy=false;if(this.queued){this.queued=false;void this.refresh(false);}}}
   }
   static styles=css`
     :host{display:block;color:var(--primary-text-color)}
@@ -59,18 +73,20 @@ class LedvanceLightsCard extends LitElement {
   `;
   render(){
     const t=strings(this.hass?.language);
-    const state=this.config && this.hass?.states[this.config.entity];
+    const state=this.config?.entity ? this.hass?.states[this.config.entity] : undefined;
     const active=state?.attributes.effect;
     const available=state && state.state!=="unavailable" && state.state!=="unknown";
     return html`<ha-card>
       <header><ha-icon class="icon" icon="mdi:lightbulb"></ha-icon><div class="grow">
         <h2>${this.config?.name ?? this.device?.name ?? t.title}</h2>
         <p>${available ? (state.state==="on"?t.on:t.off) : t.unavailable}</p>
-      </div><button @click=${this.refresh} ?disabled=${this.busy} aria-label=${t.refresh}><ha-icon icon="mdi:refresh"></ha-icon></button></header>
+      </div><button @click=${()=>this.refresh()} ?disabled=${this.busy} aria-label=${t.refresh}><ha-icon icon="mdi:refresh"></ha-icon></button></header>
       <p class="status">${t.readOnly}</p>
       ${this.busy?html`<p role="status">${t.loading}</p>`:nothing}
       ${this.error?html`<p role="alert">${t.error}</p>`:nothing}
-      ${!this.busy&&!this.error&&!this.device?html`<p>${t.missing}</p>`:nothing}
+      ${!this.config?.entity?html`<p>${t.select}</p>`:!this.busy&&!this.error&&!this.device?html`<p>${t.missing}</p>`:nothing}
+      ${this.device&&!this.device.storage_available?html`<p role="alert">${t.noStorage}</p>`:nothing}
+      ${this.device&&this.library&&!canWrite(this.device,this.library,state)&&available?html`<p>${t.permission}</p>`:nothing}
       ${this.device?html`<p>${this.device.mode} · ${t.scenes}: ${this.library?.scenes.length ?? "—"}</p>`:nothing}
       ${this.library?html`<div class="grid">${this.library.scenes.map(s=>html`<div class="tile ${state?.state==="on"&&s.effect!=null&&s.effect===active?"active":""}">${s.name}</div>`)}</div>`:nothing}
     </ha-card>`;
