@@ -2,7 +2,8 @@
 - E2c.0: approved design.
 - E2c.1: completed; CI and live HA read-only prototype accepted (13/13, 2026-12-01).
 - E2c.2: visual setup and state synchronization accepted (13/13, 2026-12-01). Restricted access and disconnect scenarios remain for QA.
-- E2c.3: power, white and colour controls; circular presets, integrated gradient tracks, Sections getGridOptions and responsive layout. Native effect selection; animated tiles follow in E2c.4.
+- E2c.3: power, white and colour controls; circular presets, integrated gradient tracks, Sections getGridOptions and responsive layout. Native effect selection; animated tiles follow in E2c.4. Prototype 004 live acceptance: 22/23; colour preview at low brightness and transient layout shifts require polish.
+- E2c.3a: brightness-independent colour/white previews, state-aware lamp icon, network mode in header, stable pending/refresh layout, compact mode buttons; practical recheck pending.
 - E2c.4: animated scene tiles, filtering and activation; reduced motion.
 - E2c.5: Basic scene editor.
 - E2c.6: Advanced HSV field, exact block values, import/export and server validation.

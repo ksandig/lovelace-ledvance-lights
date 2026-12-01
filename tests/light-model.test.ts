@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {brightnessValue,modeOf,capabilities,hsFromPoint,hsColor,kelvinRange,storedHS,storedBrightness,storedKelvin,restoreMode,whitePreview} from "../src/light-model";
+import {brightnessValue,modeOf,capabilities,hsFromPoint,hsColor,kelvinRange,storedHS,storedBrightness,storedKelvin,restoreMode,whitePreview,selectedColour,selectedWhite,lampColour,networkLabel} from "../src/light-model";
 describe("light controls",()=>{
  it("maps brightness without sending zero",()=>{expect(brightnessValue(0)).toBe(3);expect(brightnessValue(100)).toBe(255);expect(brightnessValue(50)).toBe(128);});
  it("prioritizes actual effect over fallback color mode",()=>expect(modeOf({effect:"Wiese",color_mode:"hs"})).toBe("scene"));
@@ -25,4 +25,11 @@ describe("white preview",()=>{
    expect(whitePreview(3000,0)).toBe("rgb(0,0,0)");
    expect(whitePreview(3000,35)).not.toBe(whitePreview(3000,80));
  });
+});
+
+describe("UI polish",()=>{
+ it("shows selected colour at full value even at 5 percent output",()=>{expect(selectedColour(341,100)).toBe("rgb(255,0,81)");expect(lampColour({stored_hs_color:[341,100],brightness_colour:13},"colour",true)).toBe(selectedColour(341,100));});
+ it("shows selected white independent of brightness",()=>{expect(lampColour({stored_color_temp_kelvin:3000,brightness_white:1},"white",true)).toBe(selectedWhite(3000));});
+ it("does not imply a live scene colour or an illuminated off state",()=>{expect(lampColour({stored_hs_color:[120,100]},"colour",false)).toBeUndefined();expect(lampColour({stored_hs_color:[120,100]},"scene",true)).toBeUndefined();});
+ it("formats network modes without raw API identifiers",()=>{expect(networkLabel("lan_only")).toBe("LAN-only");expect(networkLabel("cloud_only")).toBe("Cloud-only");expect(networkLabel("hybrid")).toBe("Hybrid");expect(networkLabel()).toBe("—");});
 });

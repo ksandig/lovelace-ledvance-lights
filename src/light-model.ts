@@ -52,3 +52,17 @@ export function whitePreview(kelvin:number,brightness:number):string {
   const scale=clamp(brightness,0,100)/100;
   return `rgb(${[r,g,b].map(n=>Math.round(clamp(n,0,255)*scale)).join(",")})`;
 }
+
+/** Selected colour, deliberately independent of the output brightness. */
+export function selectedColour(h:number,s:number):string {return hsColor(h,s,100);}
+export function selectedWhite(kelvin:number):string {return whitePreview(kelvin,100);}
+export function lampColour(a:Attributes,mode:LightMode,on:boolean):string|undefined {
+  if(!on)return undefined;
+  if(mode==="colour"){const hs=storedHS(a);return hs?selectedColour(...hs):undefined;}
+  if(mode==="white"){const k=storedKelvin(a);return k===undefined?undefined:selectedWhite(k);}
+  // Scene output changes autonomously; do not imply a measured live colour.
+  return undefined;
+}
+export function networkLabel(mode?:string):string {
+  return mode==="lan_only"?"LAN-only":mode==="cloud_only"?"Cloud-only":mode==="hybrid"?"Hybrid":"—";
+}
