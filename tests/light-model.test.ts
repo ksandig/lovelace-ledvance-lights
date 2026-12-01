@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {brightnessValue,modeOf,capabilities,hsFromPoint,hsColor,kelvinRange} from "../src/light-model";
+import {brightnessValue,modeOf,capabilities,hsFromPoint,hsColor,kelvinRange,storedHS,storedBrightness,storedKelvin,restoreMode} from "../src/light-model";
 describe("light controls",()=>{
  it("maps brightness without sending zero",()=>{expect(brightnessValue(0)).toBe(3);expect(brightnessValue(100)).toBe(255);expect(brightnessValue(50)).toBe(128);});
  it("prioritizes actual effect over fallback color mode",()=>expect(modeOf({effect:"Wiese",color_mode:"hs"})).toBe("scene"));
@@ -7,4 +7,14 @@ describe("light controls",()=>{
  it("maps wheel angles and clamps saturation",()=>{expect(hsFromPoint(0,-1)).toEqual([0,100]);expect(hsFromPoint(1,0)).toEqual([90,100]);expect(hsFromPoint(0,2)).toEqual([180,100]);});
  it("converts HSV primaries",()=>{expect(hsColor(120,100)).toBe("rgb(0,255,0)");expect(hsColor(300,100)).toBe("rgb(255,0,255)");});
  it("uses reported temperature limits",()=>expect(kelvinRange({min_color_temp_kelvin:2200,max_color_temp_kelvin:7000})).toEqual([2200,7000]));
+});
+
+describe("backend 0.4.1 stored settings",()=>{
+ const a={work_mode:"scene",color_mode:"hs",brightness:255,brightness_white:89,brightness_colour:204,stored_color_temp_kelvin:3000,stored_hs_color:[120,100],min_color_temp_kelvin:2700,max_color_temp_kelvin:6500};
+ it("uses reported mode before HA fallback",()=>{expect(modeOf(a)).toBe("scene");expect(modeOf({...a,work_mode:"white",effect:"Wiese"})).toBe("white");expect(modeOf({...a,work_mode:"music"})).toBe("scene");});
+ it("reads each mode independently",()=>{expect(storedBrightness(a,"white")).toBe(89);expect(storedBrightness(a,"colour")).toBe(204);});
+ it("restores settings without brightness",()=>{expect(restoreMode(a,"white")).toEqual({color_temp_kelvin:3000});expect(restoreMode(a,"colour")).toEqual({hs_color:[120,100]});});
+ it("never substitutes missing active values",()=>{expect(restoreMode({hs_color:[0,100]},"colour")).toBeUndefined();expect(restoreMode({color_temp_kelvin:4000},"white")).toBeUndefined();expect(storedBrightness({brightness:255},"white")).toBeUndefined();});
+ it("rejects invalid reported values",()=>{expect(storedHS({stored_hs_color:[-1,100]})).toBeUndefined();expect(storedHS({stored_hs_color:[120,101]})).toBeUndefined();expect(storedBrightness({brightness_colour:256},"colour")).toBeUndefined();expect(storedKelvin({...a,stored_color_temp_kelvin:9999})).toBeUndefined();});
+ it("normalizes 360 degrees to red",()=>expect(storedHS({stored_hs_color:[360,100]})).toEqual([0,100]));
 });

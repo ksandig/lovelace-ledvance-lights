@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import { discover, listScenes, selectableDevices, canWrite, CommandGate, lightCommand, type Hass, type Device, type SceneList, type CardConfig } from "./api";
 import "./card-editor";
 import "./light-controls";
-import {modeOf,capabilities,hsOf,kelvinRange,clamp,type LightMode} from "./light-model";
+import {modeOf,capabilities,restoreMode,type LightMode} from "./light-model";
 import { strings } from "./localize";
 
 class LedvanceLightsCard extends LitElement {
@@ -38,17 +38,17 @@ class LedvanceLightsCard extends LitElement {
     if(!hass||!device||this.gate.busy||!canWrite(device,this.library,state)||this.error)return;
     const g=this.configGeneration;this.sending=true;this.commandError=false;
     try{await this.gate.run(true,()=>lightCommand(hass,device,action,data));}
-    catch{if(g===this.configGeneration)this.commandError=true;}
+    catch{if(g===this.configGeneration){this.commandError=true;this.tab=undefined;}}
     finally{this.sending=false;if(g===this.configGeneration)void this.refresh();}
   }
   private selectMode(mode:LightMode){
     const state=this.config?.entity?this.hass?.states[this.config.entity]:undefined;
     if(!state||this.sending)return;
-    this.tab=mode;
-    if(mode==="scene")return;
-    const a=state.attributes;
-    if(mode==="white"){const [lo,hi]=kelvinRange(a);void this.command("turn_on",{color_temp_kelvin:clamp(typeof a.color_temp_kelvin==="number"?a.color_temp_kelvin:Math.round((lo+hi)/2),lo,hi)});}
-    else void this.command("turn_on",{hs_color:hsOf(a)});
+    if(mode==="scene"){this.tab=mode;return;}
+    const data=restoreMode(state.attributes,mode);
+    if(!data)return;
+    this.tab=undefined;
+    void this.command("turn_on",data);
   }
   connectedCallback(){super.connectedCallback(); if(this.hass && this.config) void this.refresh(); this.timer=setInterval(()=>{if(!document.hidden)void this.refresh(false);},30000);}
   disconnectedCallback(){this.generation++;this.queued=false;this.busy=false;clearInterval(this.timer);super.disconnectedCallback();}
@@ -57,7 +57,7 @@ class LedvanceLightsCard extends LitElement {
     else if(changed.has("hass")&&this.config?.entity){
       const previous=(changed.get("hass") as Hass|undefined)?.states[this.config.entity];
       const next=this.hass?.states[this.config.entity];
-      if(previous?.state!==next?.state||previous?.attributes.effect!==next?.attributes.effect||previous?.attributes.color_mode!==next?.attributes.color_mode){this.tab=undefined;void this.refresh();}
+      if(previous?.state!==next?.state||previous?.attributes.effect!==next?.attributes.effect||previous?.attributes.color_mode!==next?.attributes.color_mode||previous?.attributes.work_mode!==next?.attributes.work_mode){this.tab=undefined;void this.refresh();}
     }
   }
   private async refresh(queue=true){
@@ -123,7 +123,8 @@ class LedvanceLightsCard extends LitElement {
       ${this.device&&!this.device.storage_available?html`<p role="alert">${t.noStorage}</p>`:nothing}
       ${this.device&&this.library&&!canWrite(this.device,this.library,state)&&available?html`<p>${t.permission}</p>`:nothing}
       ${this.device?html`<p>${this.device.mode} · ${t.scenes}: ${this.library?.scenes.length ?? "—"}</p>`:nothing}
-      ${this.device?html`<div class="modes">${(["white","colour","scene"] as const).map(m=>html`<button aria-pressed=${mode===m} ?disabled=${disabled||(m==="white"&&!caps.white)||(m==="colour"&&!caps.colour)} @click=${()=>this.selectMode(m)}><ha-icon icon=${m==="white"?"mdi:white-balance-sunny":m==="colour"?"mdi:palette":"mdi:creation"}></ha-icon>${t[m]}</button>`)}</div>`:nothing}
+      ${this.device&&state&&((caps.white&&!restoreMode(state.attributes,"white"))||(caps.colour&&!restoreMode(state.attributes,"colour")))?html`<p role="status">${t.missingSettings}</p>`:nothing}
+      ${this.device?html`<div class="modes">${(["white","colour","scene"] as const).map(m=>html`<button aria-pressed=${mode===m} ?disabled=${disabled||(m==="white"&&(!caps.white||!restoreMode(state?.attributes??{},"white")))||(m==="colour"&&(!caps.colour||!restoreMode(state?.attributes??{},"colour")))} @click=${()=>this.selectMode(m)}><ha-icon icon=${m==="white"?"mdi:white-balance-sunny":m==="colour"?"mdi:palette":"mdi:creation"}></ha-icon>${t[m]}</button>`)}</div>`:nothing}
       ${mode!=="scene"&&state?html`<ledvance-light-controls .attrs=${state.attributes} .mode=${mode} .language=${this.hass?.language} .disabled=${disabled||state.state!=="on"||actual!==mode} @light-command=${(e:CustomEvent)=>this.command("turn_on",e.detail)}></ledvance-light-controls>`:nothing}
       ${mode==="scene"&&this.library?html`<div class="grid">${this.library.scenes.map(s=>html`<button class="tile ${state?.state==="on"&&s.effect!=null&&s.effect===active?"active":""}" ?disabled=${disabled||!s.valid||!s.effect} @click=${()=>this.command("turn_on",{effect:s.effect})}>${s.name}</button>`)}</div>`:nothing}
     </ha-card>`;

@@ -9,4 +9,4 @@
 - E2c.7: browser, mobile, light/dark theme, non-admin and failure tests.
 - E2c.8: reproducible build, HACS packaging, real HA acceptance and explicit release approval.
 
-Keep backend unchanged; use native HA light services and hass_ledvance scene services. No credentials in the card. Do not copy private device identifiers or logs into the repository.
+Backend 0.4.1 released and HACS installation accepted (7/7); E2c.3 consumes independent stored light attributes. Keep backend unchanged for subsequent frontend milestones; use native HA light services and hass_ledvance scene services. No credentials in the card. Do not copy private device identifiers or logs into the repository.

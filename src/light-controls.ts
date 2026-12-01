@@ -1,27 +1,26 @@
 import { LitElement,html,css } from "lit";
-import { clamp,hsFromPoint,hsColor,brightnessValue,kelvinRange,hsOf,type Attributes,type LightMode } from "./light-model";
+import { hsFromPoint,hsColor,brightnessValue,kelvinRange,storedHS,storedBrightness,storedKelvin,type Attributes,type LightMode } from "./light-model";
 import { strings } from "./localize";
 class LedvanceLightControls extends LitElement {
  static properties={attrs:{attribute:false},mode:{attribute:false},disabled:{type:Boolean},language:{attribute:false},h:{state:true},s:{state:true},brightness:{state:true},kelvin:{state:true}};
  declare attrs:Attributes;declare mode:LightMode;declare disabled:boolean;declare language?:string;
  declare h:number;declare s:number;declare brightness:number;declare kelvin:number;
  private dragging=false;
+ private pointer?:number;
+ private sync(){const hs=storedHS(this.attrs);this.h=hs?.[0]??0;this.s=hs?.[1]??0;const b=storedBrightness(this.attrs,this.mode==="colour"?"colour":"white");this.brightness=b===undefined?1:Math.max(1,Math.round(b/255*100));const [lo]=kelvinRange(this.attrs);this.kelvin=storedKelvin(this.attrs)??lo;}
  constructor(){super();this.attrs={};this.mode="white";this.disabled=true;this.h=0;this.s=100;this.brightness=100;this.kelvin=4000;}
- protected updated(changed:Map<PropertyKey,unknown>){
-   if((changed.has("attrs")||changed.has("mode"))&&!this.dragging){
-     const [h,s]=hsOf(this.attrs);this.h=h;this.s=s;
-     const b=this.attrs.brightness;this.brightness=typeof b==="number"?clamp(Math.round(b/255*100),1,100):100;
-     const [lo,hi]=kelvinRange(this.attrs);this.kelvin=clamp(typeof this.attrs.color_temp_kelvin==="number"?this.attrs.color_temp_kelvin:Math.round((lo+hi)/2),lo,hi);
-   }
+  protected updated(changed:Map<PropertyKey,unknown>){
+   if(changed.has("mode")){this.dragging=false;this.pointer=undefined;}
+   if((changed.has("attrs")||changed.has("mode")||changed.has("disabled"))&&!this.dragging)this.sync();
  }
  private send(data:Record<string,unknown>){if(!this.disabled)this.dispatchEvent(new CustomEvent("light-command",{detail:data,bubbles:true,composed:true}));}
  private point(e:PointerEvent){const r=(e.currentTarget as HTMLElement).getBoundingClientRect();[this.h,this.s]=hsFromPoint((e.clientX-r.left-r.width/2)/(r.width/2),(e.clientY-r.top-r.height/2)/(r.height/2));}
- private start(e:PointerEvent){if(this.disabled||e.button!==0)return;this.dragging=true;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);this.point(e);}
- private move(e:PointerEvent){if(this.dragging&&!this.disabled)this.point(e);}
- private end(e:PointerEvent){if(!this.dragging)return;this.dragging=false;if(!this.disabled){this.point(e);this.send({hs_color:[this.h,this.s]});}}
- private cancel(){this.dragging=false;[this.h,this.s]=hsOf(this.attrs);}
- private slider(label:string,value:number,min:number,max:number,track:string,onInput:(v:number)=>void,onCommit:()=>void,unit:string){
-   return html`<label><span>${label}<b>${Math.round(value)}${unit}</b></span><input type="range" min=${min} max=${max} .value=${String(value)} style=${"--track:"+track} ?disabled=${this.disabled} @input=${(e:Event)=>{this.dragging=true;onInput(Number((e.target as HTMLInputElement).value));}} @change=${()=>{this.dragging=false;onCommit();}} @pointercancel=${()=>{this.dragging=false;this.requestUpdate("attrs");}}></label>`;
+ private start(e:PointerEvent){if(this.disabled||!storedHS(this.attrs)||e.button!==0||this.pointer!==undefined)return;this.pointer=e.pointerId;this.dragging=true;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);this.point(e);}
+ private move(e:PointerEvent){if(this.pointer===e.pointerId&&this.dragging&&!this.disabled)this.point(e);}
+ private end(e:PointerEvent){if(this.pointer!==e.pointerId)return;this.pointer=undefined;this.dragging=false;if(!this.disabled){this.point(e);this.send({hs_color:[this.h,this.s]});}}
+ private cancel(e:PointerEvent){if(this.pointer!==e.pointerId)return;this.pointer=undefined;this.dragging=false;this.sync();}
+ private slider(label:string,value:number,min:number,max:number,track:string,onInput:(v:number)=>void,onCommit:()=>void,unit:string,known=true){
+   return html`<label><span>${label}<b>${known?Math.round(value)+unit:"—"}</b></span><input type="range" min=${min} max=${max} .value=${String(value)} style=${"--track:"+track} ?disabled=${this.disabled||!known} @input=${(e:Event)=>{this.dragging=true;onInput(Number((e.target as HTMLInputElement).value));}} @change=${()=>{this.dragging=false;onCommit();}} @pointercancel=${()=>{this.dragging=false;this.sync();}}></label>`;
  }
  static styles=css`
  :host{display:grid;gap:14px;min-width:0}
@@ -44,23 +43,25 @@ class LedvanceLightControls extends LitElement {
  button:focus-visible,input:focus-visible{outline:2px solid var(--primary-color);outline-offset:4px}
  `;
  render(){const t=strings(this.language),[lo,hi]=kelvinRange(this.attrs);
+ const hsKnown=storedHS(this.attrs)!==undefined,bKnown=storedBrightness(this.attrs,this.mode==="colour"?"colour":"white")!==undefined,kKnown=storedKelvin(this.attrs)!==undefined;
  const color=hsColor(this.h,this.s,this.brightness),full=hsColor(this.h,100);
  const hueTrack="linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)";
  const whiteTrack="linear-gradient(90deg,#ff9e38,#fff1dc,#c5ddff)";
  const angle=(this.h-90)*Math.PI/180;
  const colors=[0,30,60,120,180,215,270,300];
  return html`
+ ${(!bKnown||(this.mode==="colour"?!hsKnown:!kKnown))?html`<small role="status">${t.missingSettings}</small>`:""}
  ${this.mode==="colour"?html`<div class="picker">
- <div class="wheel" role="img" aria-label=${t.colour} aria-disabled=${this.disabled} @pointerdown=${this.start} @pointermove=${this.move} @pointerup=${this.end} @pointercancel=${this.cancel} @lostpointercapture=${this.cancel}>
- <span class="marker" style=${`left:${50+Math.cos(angle)*this.s/2}%;top:${50+Math.sin(angle)*this.s/2}%;background:${hsColor(this.h,this.s)}`}></span></div>
- <div class="palette">${colors.map(h=>html`<button class="swatch" style=${"background:"+hsColor(h,100)} aria-label=${t.hue+" "+h+"°"} aria-pressed=${Math.abs(this.h-h)<1&&this.s===100} ?disabled=${this.disabled} @click=${()=>{this.h=h;this.s=100;this.send({hs_color:[h,100]});}}></button>`)}
- <div class="preview" style=${"background:"+color}></div><small>${t.currentColour}</small></div></div>
- ${this.slider(t.hue,this.h,0,359,hueTrack,v=>this.h=v,()=>this.send({hs_color:[this.h,this.s]}),"°")}
- ${this.slider(t.saturation,this.s,0,100,`linear-gradient(90deg,white,${full})`,v=>this.s=v,()=>this.send({hs_color:[this.h,this.s]})," %")}
- `:html`<div class="preview" style=${`background:linear-gradient(90deg,#ffad58,#d4e5ff);opacity:${.35+.65*this.brightness/100}`}></div>
- ${this.slider(t.temperature,this.kelvin,lo,hi,whiteTrack,v=>this.kelvin=v,()=>this.send({color_temp_kelvin:this.kelvin})," K")}
+ <div class="wheel" role="img" aria-label=${t.colour} aria-disabled=${this.disabled||!hsKnown} @pointerdown=${this.start} @pointermove=${this.move} @pointerup=${this.end} @pointercancel=${this.cancel} @lostpointercapture=${this.cancel}>
+ <span class="marker" ?hidden=${!hsKnown} style=${`left:${50+Math.cos(angle)*this.s/2}%;top:${50+Math.sin(angle)*this.s/2}%;background:${hsColor(this.h,this.s)}`}></span></div>
+ <div class="palette">${colors.map(h=>html`<button class="swatch" style=${"background:"+hsColor(h,100)} aria-label=${t.hue+" "+h+"°"} aria-pressed=${Math.abs(this.h-h)<1&&this.s===100} ?disabled=${this.disabled||!hsKnown} @click=${()=>{this.h=h;this.s=100;this.send({hs_color:[h,100]});}}></button>`)}
+ <div class="preview" style=${hsKnown&&bKnown?"background:"+color:"background:var(--secondary-background-color)"}></div><small>${t.currentColour}</small></div></div>
+ ${this.slider(t.hue,this.h,0,359,hueTrack,v=>this.h=v,()=>this.send({hs_color:[this.h,this.s]}) ,"°",hsKnown)}
+ ${this.slider(t.saturation,this.s,0,100,`linear-gradient(90deg,white,${full})`,v=>this.s=v,()=>this.send({hs_color:[this.h,this.s]}) ," %",hsKnown)}
+ `:html`<div class="preview" style=${`background:linear-gradient(90deg,#ffad58,#d4e5ff);opacity:${bKnown ? .35+.65*this.brightness/100:0}`}></div>
+ ${this.slider(t.temperature,this.kelvin,lo,hi,whiteTrack,v=>this.kelvin=v,()=>this.send({color_temp_kelvin:this.kelvin}) ," K",kKnown)}
  `}
- ${this.slider(t.brightness,this.brightness,1,100,`linear-gradient(90deg,#222,${this.mode==="colour"?hsColor(this.h,this.s):"#fff1dc"})`,v=>this.brightness=v,()=>this.send({brightness:brightnessValue(this.brightness)})," %")}
+ ${this.slider(t.brightness,this.brightness,1,100,`linear-gradient(90deg,#222,${this.mode==="colour"?hsColor(this.h,this.s):"#fff1dc"})`,v=>this.brightness=v,()=>this.send({brightness:brightnessValue(this.brightness)}) ," %",bKnown)}
  `;}
 }
 if(!customElements.get("ledvance-light-controls"))customElements.define("ledvance-light-controls",LedvanceLightControls);
