@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {brightnessValue,modeOf,capabilities,hsFromPoint,hsColor,kelvinRange,storedHS,storedBrightness,storedKelvin,restoreMode} from "../src/light-model";
+import {brightnessValue,modeOf,capabilities,hsFromPoint,hsColor,kelvinRange,storedHS,storedBrightness,storedKelvin,restoreMode,whitePreview} from "../src/light-model";
 describe("light controls",()=>{
  it("maps brightness without sending zero",()=>{expect(brightnessValue(0)).toBe(3);expect(brightnessValue(100)).toBe(255);expect(brightnessValue(50)).toBe(128);});
  it("prioritizes actual effect over fallback color mode",()=>expect(modeOf({effect:"Wiese",color_mode:"hs"})).toBe("scene"));
@@ -17,4 +17,12 @@ describe("backend 0.4.1 stored settings",()=>{
  it("never substitutes missing active values",()=>{expect(restoreMode({hs_color:[0,100]},"colour")).toBeUndefined();expect(restoreMode({color_temp_kelvin:4000},"white")).toBeUndefined();expect(storedBrightness({brightness:255},"white")).toBeUndefined();});
  it("rejects invalid reported values",()=>{expect(storedHS({stored_hs_color:[-1,100]})).toBeUndefined();expect(storedHS({stored_hs_color:[120,101]})).toBeUndefined();expect(storedBrightness({brightness_colour:256},"colour")).toBeUndefined();expect(storedKelvin({...a,stored_color_temp_kelvin:9999})).toBeUndefined();});
  it("normalizes 360 degrees to red",()=>expect(storedHS({stored_hs_color:[360,100]})).toEqual([0,100]));
+});
+
+describe("white preview",()=>{
+ it("tracks temperature and brightness",()=>{
+   expect(whitePreview(2700,100)).not.toBe(whitePreview(6500,100));
+   expect(whitePreview(3000,0)).toBe("rgb(0,0,0)");
+   expect(whitePreview(3000,35)).not.toBe(whitePreview(3000,80));
+ });
 });

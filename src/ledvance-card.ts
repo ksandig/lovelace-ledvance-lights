@@ -35,7 +35,7 @@ class LedvanceLightsCard extends LitElement {
   getGridOptions(){return {columns:12,min_columns:6,rows:"auto",min_rows:3};}
   private async command(action:"turn_on"|"turn_off",data:Record<string,unknown>={}){
     const hass=this.hass,device=this.device,state=this.config?.entity?hass?.states[this.config.entity]:undefined;
-    if(!hass||!device||this.gate.busy||!canWrite(device,this.library,state)||this.error)return;
+    if(!this.isConnected||!hass||!device||device.entity_id!==this.config?.entity||this.gate.busy||!canWrite(device,this.library,state)||this.error)return;
     const g=this.configGeneration;this.sending=true;this.commandError=false;
     try{await this.gate.run(true,()=>lightCommand(hass,device,action,data));}
     catch{if(g===this.configGeneration){this.commandError=true;this.tab=undefined;}}
@@ -81,8 +81,8 @@ class LedvanceLightsCard extends LitElement {
   static styles=css`
     :host{display:block;color:var(--primary-text-color)}
     ha-card{padding:16px;box-sizing:border-box}
-    header{display:flex;align-items:center;gap:12px}
-    h2{font-size:1.15rem;font-weight:600;margin:0}
+    header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    h2{font-size:1.15rem;font-weight:600;margin:0;overflow-wrap:anywhere}
     p{margin:6px 0;color:var(--secondary-text-color)}
     button{font:inherit;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:12px;padding:10px;cursor:pointer;min-height:44px}
     button:disabled{opacity:.55;cursor:default}
@@ -94,7 +94,7 @@ class LedvanceLightsCard extends LitElement {
     .active{outline:2px solid var(--primary-color);outline-offset:-2px}
     .status{font-size:.85rem}
     .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
-    .modes button{display:grid;justify-items:center;gap:4px}
+    .modes button{display:grid;justify-items:center;gap:4px;min-width:0;padding:8px 4px;overflow-wrap:anywhere}
     .modes button[aria-pressed=true]{border:2px solid var(--primary-color);color:var(--primary-color)}
     .power[aria-pressed=true]{color:var(--primary-color);border-color:var(--primary-color)}
     .tile{text-align:left}

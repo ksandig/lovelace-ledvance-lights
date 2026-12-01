@@ -42,3 +42,13 @@ export function hsColor(h:number,s:number,v=100):string{
   const f=(n:number)=>{const k=(n+h/60)%6;return Math.round(255*b*(1-a*Math.max(0,Math.min(k,4-k,1))));};
   return `rgb(${f(5)},${f(3)},${f(1)})`;
 }
+
+/** Illustrative black-body approximation, not calibrated device output. */
+export function whitePreview(kelvin:number,brightness:number):string {
+  const t=clamp(kelvin,1000,40000)/100;
+  const r=t<=66?255:329.698727446*Math.pow(t-60,-0.1332047592);
+  const g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-0.0755148492);
+  const b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;
+  const scale=clamp(brightness,0,100)/100;
+  return `rgb(${[r,g,b].map(n=>Math.round(clamp(n,0,255)*scale)).join(",")})`;
+}
