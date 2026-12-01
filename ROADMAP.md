@@ -1,8 +1,8 @@
 # E2c
 - E2c.0: approved design.
 - E2c.1: completed; CI and live HA read-only prototype accepted (13/13, 2026-12-01).
-- E2c.2: visual card configuration (compatible light selector and optional name), state synchronization, permission/error handling, tested API service client. YAML remains supported.
-- E2c.3: power, white and colour controls; circular presets, integrated gradient tracks.
+- E2c.2: visual setup and state synchronization accepted (13/13, 2026-12-01). Restricted access and disconnect scenarios remain for QA.
+- E2c.3: power, white and colour controls; circular presets, integrated gradient tracks, Sections getGridOptions and responsive layout. Native effect selection; animated tiles follow in E2c.4.
 - E2c.4: animated scene tiles, filtering and activation; reduced motion.
 - E2c.5: Basic scene editor.
 - E2c.6: Advanced HSV field, exact block values, import/export and server validation.
