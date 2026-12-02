@@ -28,3 +28,14 @@ export function sceneConflict(d:SceneDraft,scenes:Scene[]):boolean{
  const current=scenes.find(s=>s.id===d.original!.id);
  return !current||current.source!=="user"||current.payload!==d.original.payload||current.name!==d.original.name;
 }
+
+export function managementActions(scene?:Scene){
+ return {create:true,copy:!!scene?.valid,edit:scene?.source==="user"&&scene.valid,delete:scene?.source==="user"};
+}
+export function draftChanged(d:SceneDraft):boolean{
+ const initial=newDraft(d.original,d.copy);
+ return d.name!==initial.name||d.header!==initial.header||d.blocks.length!==initial.blocks.length||d.blocks.some((b,i)=>Object.keys(b).some(k=>b[k as keyof SceneBlock]!==initial.blocks[i]?.[k as keyof SceneBlock]));
+}
+export function managementSelection(scenes:Scene[],activeEffect?:string):string{
+ return activeEffect?scenes.find(s=>s.effect===activeEffect)?.id??"":"";
+}

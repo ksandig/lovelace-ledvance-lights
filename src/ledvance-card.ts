@@ -46,9 +46,9 @@ class LedvanceLightsCard extends LitElement {
     finally{this.sending=false;if(g===this.configGeneration)void this.refresh();}
   }
   private openEditor(id?:string,copy=false){
-    if(this.saving||this.sending||!canManage(this.device,this.library))return;
+    if(this.draft||this.saving||this.sending||!canManage(this.device,this.library))return;
     const scene=id?this.library?.scenes.find(s=>s.id===id):undefined;
-    if(id&&(!scene||!scene.valid))return;
+    if(id&&(!scene||!scene.valid||(!copy&&scene.source!=="user")))return;
     this.editorError="";this.draft=newDraft(scene,copy||scene?.source==="tuya");this.tab="scene";
   }
   private async saveDraft(){
@@ -76,7 +76,7 @@ class LedvanceLightsCard extends LitElement {
   private async deleteScene(id:string){
     const h=this.hass,device=this.device,library=this.library,g=this.configGeneration;
     const scene=library?.scenes.find(s=>s.id===id);
-    if(!h||!device||!library||this.saving||this.sending||scene?.source!=="user"||!canManage(device,library))return;
+    if(!h||!device||!library||this.draft||this.saving||this.sending||scene?.source!=="user"||!canManage(device,library))return;
     if(!window.confirm(strings(h.language).deleteConfirm+" "+scene.name+"?"))return;
     this.saving=true;this.editorError="";
     try{

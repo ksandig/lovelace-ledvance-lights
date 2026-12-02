@@ -6,7 +6,9 @@
 - E2c.3a: brightness-independent colour/white previews, state-aware lamp icon, network mode in header, stable pending/refresh layout, compact mode buttons; Prototype 005 live recheck passed (20/20); E2c.3 colour preview criterion resolved. Minor follow-up: dim preview swatches when controls are disabled, matching existing controls; visual recheck pending.
 - E2c.4: responsive scene tiles with decoded static palettes and illustrative jump/fade animations; all/static/dynamic/user filters; native activation; visible active indicator; pause/resume, viewport visibility, document visibility and reduced motion. Prototype 006 live feedback: full-tile temporal animation too busy; disabled-preview CSS did not take effect.
 - E2c.4a: approved spatial gradient animation, 10–24 s seamless cycles, no separate palette strip; fix Lit disabled attribute reflection. Prototype 007 CI passed and live acceptance 19/19, including network mode changes.
-- E2c.5: Basic scene editor, shared lossless draft, explicit global normalization, create/copy/edit/delete with backend validation and permissions. First implementation pending CI and live acceptance.
+- E2c.5: Basic scene editor, shared lossless draft, explicit global normalization, create/copy/edit/delete with backend validation and permissions. Prototype 008 CI passed; UI acceptance deferred in favour of a less cluttered management workflow.
+- E2c.5a: central plus/minus management dialog, independent template selection, copy OEM/user, edit/delete user only, save/cancel header icons and dirty-draft confirmation. Prototype 009 pending CI and live acceptance.
+- E2c.5b: flag templates as a separate category; design and implementation pending.
 - E2c.6: Advanced HSV field, exact block values, import/export and server validation.
 - E2c.7: browser, mobile, light/dark theme, non-admin and failure tests.
 - E2c.8: reproducible build, HACS packaging, real HA acceptance and explicit release approval.

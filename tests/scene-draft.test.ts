@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {newDraft,newBlock,patchBlock,moveBlock,setGlobal,hasMixed,samePayload,sceneConflict} from "../src/scene-draft";
+import {newDraft,newBlock,patchBlock,moveBlock,setGlobal,hasMixed,samePayload,sceneConflict,managementActions,managementSelection,draftChanged} from "../src/scene-draft";
 import type {Scene} from "../src/api";
 const scene:Scene={id:"user:test",name:"Original",source:"user",category:"",effect:"Original",header:5,payload:"test",valid:true,issues:[],blocks:[{...newBlock(),timing_b:70,white_brightness:42},{...newBlock(),hue:300,transition:1}]};
 describe("lossless scene drafts",()=>{
@@ -9,4 +9,11 @@ describe("lossless scene drafts",()=>{
  it("only explicit global speed edit normalizes both timing fields",()=>{const d=setGlobal(newDraft(scene),"timing_a",80);expect(d.blocks.every(b=>b.timing_a===80&&b.timing_b===80)).toBe(true);expect(d.blocks[0].white_brightness).toBe(42);});
  it("reorders entire blocks",()=>expect(moveBlock(newDraft(scene),0,1).blocks[1]).toEqual(scene.blocks[0]));
  it("detects external edit or removal",()=>{expect(sceneConflict(newDraft(scene),[scene])).toBe(false);expect(sceneConflict(newDraft(scene),[{...scene,name:"Other"}])).toBe(true);expect(sceneConflict(newDraft(scene),[])).toBe(true);expect(sceneConflict(newDraft(scene,true),[])).toBe(false);});
+});
+
+describe("scene management workflow",()=>{
+ it("allows copying OEM and user scenes but protects OEM edits and deletion",()=>{expect(managementActions(scene)).toEqual({create:true,copy:true,edit:true,delete:true});expect(managementActions({...scene,source:"tuya"})).toEqual({create:true,copy:true,edit:false,delete:false});});
+ it("allows scratch creation without selection and deletion of invalid user scenes",()=>{expect(managementActions()).toEqual({create:true,copy:false,edit:false,delete:false});expect(managementActions({...scene,valid:false})).toEqual({create:true,copy:false,edit:false,delete:true});});
+ it("preselects only the active effect if available",()=>{expect(managementSelection([scene],"Original")).toBe(scene.id);expect(managementSelection([scene],"missing")).toBe("");expect(managementSelection([scene])).toBe("");});
+ it("detects dirty new, copied and existing drafts without false positives",()=>{for(const d of [newDraft(),newDraft(scene,true),newDraft(scene)]){expect(draftChanged(d)).toBe(false);expect(draftChanged({...d,name:"Changed"})).toBe(true);expect(draftChanged(patchBlock(d,0,{hue:42}))).toBe(true);}});
 });
