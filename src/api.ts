@@ -75,3 +75,8 @@ export async function mutateScene(hass:Hass,device:Device,library:SceneList,acti
  if(!canManage(device,library))throw Error("Scene management unavailable");
  return hass.callWS({type:"call_service",domain:"hass_ledvance",service:action,service_data:{...data,entry_id:device.entry_id}});
 }
+
+export async function decodeScene(hass:Hass,payload:string):Promise<SceneDescription>{
+ const result=requireV1(await hass.callWS<SceneDescription&{version:number}>({type:"hass_ledvance/scenes/decode",payload}));
+ return result;
+}

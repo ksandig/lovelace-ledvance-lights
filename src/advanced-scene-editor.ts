@@ -8,11 +8,12 @@ import {flowingBackground} from "./scene-preview";
 import {strings} from "./localize";
 import {sliderStyles} from "./slider-styles";
 import {hsColor} from "./light-model";
-import type {SceneBlock} from "./api";
+import type {SceneBlock,Hass} from "./api";
+import "./payload-panel";
 
 class LedvanceAdvancedSceneEditor extends LitElement{
- static properties={draft:{attribute:false},language:{attribute:false},disabled:{type:Boolean},pending:{type:Boolean},message:{attribute:false},expanded:{state:true},invalid:{state:true},whiteOpen:{state:true},gesture:{state:true}};
- declare draft:SceneDraft;declare language?:string;declare disabled:boolean;declare pending:boolean;declare message?:string;
+ static properties={draft:{attribute:false},hass:{attribute:false},language:{attribute:false},disabled:{type:Boolean},pending:{type:Boolean},message:{attribute:false},expanded:{state:true},invalid:{state:true},whiteOpen:{state:true},gesture:{state:true}};
+ declare draft:SceneDraft;declare hass?:Hass;declare language?:string;declare disabled:boolean;declare pending:boolean;declare message?:string;
  declare expanded:Set<number>;declare invalid:Set<string>;declare whiteOpen:Set<number>;declare gesture?:BlockGesture;
  private pointer?:number;
  private sliderKey?:string;
@@ -98,6 +99,7 @@ class LedvanceAdvancedSceneEditor extends LitElement{
  </div></div>`)}
  <button ?disabled=${d.blocks.length>=MAX_BASIC_BLOCKS||!!this.invalid.size} @click=${()=>this.restructure(addBlock(d),new Set([...this.expanded,d.blocks.length]))}>+ ${t.addBlock}</button>
  ${d.blocks.length>=MAX_BASIC_BLOCKS?html`<small>${t.blockLimit}</small>`:nothing}
+ <ledvance-payload-panel .draft=${d} .display=${display} .hass=${this.hass} .language=${this.language} .disabled=${this.disabled||this.pending} .uncommitted=${!!this.invalid.size||!!this.gesture} @payload-import=${(e:CustomEvent<SceneDraft>)=>{if(this.disabled||this.pending||this.invalid.size||this.gesture)return;this.expanded=new Set([0]);this.whiteOpen=new Set();this.change(e.detail);}}></ledvance-payload-panel>
  </fieldset><div class="foot">${this.actions()}</div>
  ${this.invalid.size?html`<p class="error" role="status">${t.invalidNumber}</p>`:nothing}
  ${this.message?html`<p class="error" role="status">${this.message}</p>`:nothing}`;
