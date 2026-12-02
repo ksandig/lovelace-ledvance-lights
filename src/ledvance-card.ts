@@ -4,12 +4,14 @@ import "./card-editor";
 import "./light-controls";
 import "./scene-grid";
 import "./scene-editor";
+import "./advanced-scene-editor";
+import type {EditorRequest} from "./advanced-model";
 import {newDraft,samePayload,sceneConflict,type SceneDraft} from "./scene-draft";
 import {modeOf,capabilities,restoreMode,lampColour,networkLabel,type LightMode} from "./light-model";
 import { strings } from "./localize";
 
 class LedvanceLightsCard extends LitElement {
-  static properties = { hass: {attribute:false}, config: {state:true}, device:{state:true}, library:{state:true}, error:{state:true}, busy:{state:true}, sending:{state:true}, commandError:{state:true}, tab:{state:true},draft:{state:true},saving:{state:true},editorError:{state:true} };
+  static properties = { hass: {attribute:false}, config: {state:true}, device:{state:true}, library:{state:true}, error:{state:true}, busy:{state:true}, sending:{state:true}, commandError:{state:true}, tab:{state:true},draft:{state:true},saving:{state:true},editorError:{state:true},advanced:{state:true} };
   declare hass?: Hass;
   declare config?: CardConfig;
   declare device?: Device;
@@ -17,7 +19,7 @@ class LedvanceLightsCard extends LitElement {
   declare error: string;
   declare busy: boolean;
   declare sending:boolean;declare commandError:boolean;declare tab?:LightMode;
-  declare draft?:SceneDraft;declare saving:boolean;declare editorError:string;
+  declare advanced:boolean;declare draft?:SceneDraft;declare saving:boolean;declare editorError:string;
   private gate=new CommandGate();
   private configGeneration=0;
   private generation = 0;
@@ -28,7 +30,7 @@ class LedvanceLightsCard extends LitElement {
     try { const devices=selectableDevices(await discover(hass)); return {entity:devices[0]?.entity_id??""}; }
     catch {return {entity:""};}
   }
-  constructor() { super(); this.error=""; this.busy=false;this.sending=false;this.commandError=false;this.saving=false;this.editorError=""; }
+  constructor() { super(); this.advanced=false;this.error=""; this.busy=false;this.sending=false;this.commandError=false;this.saving=false;this.editorError=""; }
   setConfig(config: CardConfig) {
     if (!config || (config.entity && !config.entity.startsWith("light."))) throw new Error("A light entity is required");
     this.draft=undefined;this.editorError="";this.generation++;this.configGeneration++;this.queued=false;this.tab=undefined;this.commandError=false;
@@ -45,11 +47,11 @@ class LedvanceLightsCard extends LitElement {
     catch{if(g===this.configGeneration){this.commandError=true;this.tab=undefined;}}
     finally{this.sending=false;if(g===this.configGeneration)void this.refresh();}
   }
-  private openEditor(id?:string,copy=false){
+  private openEditor(id?:string,copy=false,advanced=false){
     if(this.draft||this.saving||this.sending||!canManage(this.device,this.library))return;
     const scene=id?this.library?.scenes.find(s=>s.id===id):undefined;
     if(id&&(!scene||!scene.valid||(!copy&&scene.source!=="user")))return;
-    this.editorError="";this.draft=newDraft(scene,copy||scene?.source==="tuya");this.tab="scene";
+    this.advanced=advanced;this.editorError="";this.draft=newDraft(scene,copy||scene?.source==="tuya");this.tab="scene";
   }
   private async saveDraft(){
     const d=this.draft,h=this.hass,device=this.device,library=this.library,g=this.configGeneration;
@@ -132,16 +134,13 @@ class LedvanceLightsCard extends LitElement {
   static styles=css`
     :host{display:block;color:var(--primary-text-color)}
     ha-card{padding:16px;box-sizing:border-box}
-    header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    header{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
     h2{font-size:1.15rem;font-weight:600;margin:0;overflow-wrap:anywhere}
     p{margin:6px 0;color:var(--secondary-text-color)}
     button{font:inherit;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:12px;padding:10px;cursor:pointer;min-height:44px}
     button:disabled{opacity:.55;cursor:default}
     button:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
     .icon{border-radius:14px;padding:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);flex:none}.icon.on{color:var(--lamp-colour,var(--primary-color))}
-    .refreshing ha-icon{animation:rotate 1s linear infinite}
-    @keyframes rotate{to{transform:rotate(360deg)}}
-    @media(prefers-reduced-motion:reduce){.refreshing ha-icon{animation:none}}
     .grow{flex:1;min-width:0}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
     .tile{border:1px solid var(--divider-color);border-radius:12px;padding:12px;overflow-wrap:anywhere}
@@ -150,7 +149,7 @@ class LedvanceLightsCard extends LitElement {
     .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
     .modes button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-width:0;padding:6px 4px;overflow-wrap:anywhere;border-width:2px}
     .modes button[aria-pressed=true]{border:2px solid var(--primary-color);color:var(--primary-color)}
-    .power[aria-pressed=true]{color:var(--primary-color);border-color:var(--primary-color)}
+    .power{flex:none}.power[aria-pressed=true]{color:var(--primary-color);border-color:var(--primary-color)}
     .tile{text-align:left}
     ha-card{min-width:0}
     .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
@@ -169,7 +168,7 @@ class LedvanceLightsCard extends LitElement {
       <header><ha-icon class=${"icon"+(on?" on":"")} icon=${!available?"mdi:lightbulb-alert-outline":on?(actual==="scene"?"mdi:lightbulb-group":"mdi:lightbulb"):"mdi:lightbulb-outline"} style=${colour?"--lamp-colour:"+colour:""} role="img" aria-label=${!available?t.unavailable:on?t.on:t.off}></ha-icon><div class="grow">
         <h2>${this.config?.name ?? this.device?.name ?? t.title}</h2>
         <p class="status">${networkLabel(this.device?.mode)}${!available?" · "+t.unavailable:""}</p>
-      </div><button class="power" aria-label=${t.power} aria-pressed=${state?.state==="on"} ?disabled=${disabled} @click=${()=>this.command(state?.state==="on"?"turn_off":"turn_on")}><ha-icon icon="mdi:power"></ha-icon></button><button class=${this.busy?"refreshing":""} @click=${()=>this.refresh()} ?disabled=${this.busy} aria-label=${this.busy?t.loading:t.refresh}><ha-icon icon="mdi:refresh"></ha-icon></button></header>
+      </div><button class="power" aria-label=${t.power} aria-pressed=${state?.state==="on"} ?disabled=${disabled} @click=${()=>this.command(state?.state==="on"?"turn_off":"turn_on")}><ha-icon icon="mdi:power"></ha-icon></button></header>
       ${this.commandError?html`<p role="alert">${t.commandError}</p>`:nothing}
       ${this.error?html`<p role="alert">${t.error}</p>`:nothing}
       ${!this.config?.entity?html`<p>${t.select}</p>`:!this.busy&&!this.error&&!this.device?html`<p>${t.missing}</p>`:nothing}
@@ -178,7 +177,7 @@ class LedvanceLightsCard extends LitElement {
       ${this.device&&state&&((caps.white&&!restoreMode(state.attributes,"white"))||(caps.colour&&!restoreMode(state.attributes,"colour")))?html`<p role="status">${t.missingSettings}</p>`:nothing}
       ${this.device?html`<div class="modes">${(["white","colour","scene"] as const).map(m=>html`<button aria-pressed=${mode===m} ?disabled=${disabled||(m==="white"&&(!caps.white||!restoreMode(state?.attributes??{},"white")))||(m==="colour"&&(!caps.colour||!restoreMode(state?.attributes??{},"colour")))} @click=${()=>this.selectMode(m)}><ha-icon icon=${m==="white"?"mdi:white-balance-sunny":m==="colour"?"mdi:palette":"mdi:creation"}></ha-icon>${t[m]}</button>`)}</div>`:nothing}
       ${mode!=="scene"&&state?html`<ledvance-light-controls .attrs=${state.attributes} .mode=${mode} .language=${this.hass?.language} .disabled=${disabled||state.state!=="on"||actual!==mode} @light-command=${(e:CustomEvent)=>this.command("turn_on",e.detail)}></ledvance-light-controls>`:nothing}
-      ${this.draft?html`<ledvance-scene-editor .draft=${this.draft} .language=${this.hass?.language} .disabled=${!canManage(this.device,this.library)} .pending=${this.saving} .message=${this.editorError} @draft-change=${(e:CustomEvent<SceneDraft>)=>{if(!this.saving)this.draft=e.detail;}} @draft-save=${()=>this.saveDraft()} @draft-cancel=${()=>{if(!this.saving){this.draft=undefined;this.editorError="";}}}></ledvance-scene-editor>`:mode==="scene"&&this.library?html`<ledvance-scene-grid .manage=${!this.saving&&!this.sending&&canManage(this.device,this.library)} @scene-edit=${(e:CustomEvent<{id?:string;copy?:boolean}>)=>this.openEditor(e.detail.id,e.detail.copy)} @scene-delete=${(e:CustomEvent<{id:string}>)=>this.deleteScene(e.detail.id)} .scenes=${this.library.scenes} .activeEffect=${on&&actual==="scene"&&typeof active==="string"?active:undefined} .disabled=${disabled} .language=${this.hass?.language} @scene-select=${(e:CustomEvent<{id:string}>)=>this.selectScene(e.detail.id)}></ledvance-scene-grid>`:nothing}
+      ${this.draft?(this.advanced?html`<ledvance-advanced-scene-editor .draft=${this.draft} .language=${this.hass?.language} .disabled=${!canManage(this.device,this.library)} .pending=${this.saving} .message=${this.editorError} @draft-change=${(e:CustomEvent<SceneDraft>)=>{if(!this.saving)this.draft=e.detail;}} @draft-save=${()=>this.saveDraft()} @draft-cancel=${()=>{if(!this.saving){this.draft=undefined;this.editorError="";}}}></ledvance-advanced-scene-editor>`:html`<ledvance-scene-editor .draft=${this.draft} .language=${this.hass?.language} .disabled=${!canManage(this.device,this.library)} .pending=${this.saving} .message=${this.editorError} @draft-change=${(e:CustomEvent<SceneDraft>)=>{if(!this.saving)this.draft=e.detail;}} @draft-save=${()=>this.saveDraft()} @draft-cancel=${()=>{if(!this.saving){this.draft=undefined;this.editorError="";}}}></ledvance-scene-editor>`):mode==="scene"&&this.library?html`<ledvance-scene-grid .manage=${!this.saving&&!this.sending&&canManage(this.device,this.library)} @scene-edit=${(e:CustomEvent<EditorRequest>)=>this.openEditor(e.detail.id,e.detail.copy,e.detail.advanced)} @scene-delete=${(e:CustomEvent<{id:string}>)=>this.deleteScene(e.detail.id)} .scenes=${this.library.scenes} .activeEffect=${on&&actual==="scene"&&typeof active==="string"?active:undefined} .disabled=${disabled} .language=${this.hass?.language} @scene-select=${(e:CustomEvent<{id:string}>)=>this.selectScene(e.detail.id)}></ledvance-scene-grid>`:nothing}
     ${!this.draft&&this.editorError?html`<p role="alert">${this.editorError}</p>`:nothing}
     </ha-card>`;
   }
