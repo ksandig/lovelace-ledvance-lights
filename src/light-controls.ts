@@ -33,6 +33,7 @@ class LedvanceLightControls extends LitElement {
  .swatch:disabled{opacity:.5;cursor:default}
  .swatch[aria-pressed=true]{outline:2px solid var(--primary-text-color);outline-offset:2px}
  .preview{box-sizing:border-box;height:34px;border-radius:8px;border:1px solid var(--divider-color);width:100%;grid-column:1/-1}
+ :host([disabled]) .preview{opacity:.55}
  small{grid-column:1/-1;color:var(--secondary-text-color);text-align:center}
  label{display:grid;gap:8px;min-width:0}
  label span{display:flex;justify-content:space-between;font-size:.9rem}
