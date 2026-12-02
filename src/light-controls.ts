@@ -1,6 +1,7 @@
 import { LitElement,html,css } from "lit";
 import { hsFromPoint,hsColor,brightnessValue,kelvinRange,storedHS,storedBrightness,storedKelvin,selectedColour,selectedWhite,type Attributes,type LightMode } from "./light-model";
 import { strings } from "./localize";
+import {sliderStyles} from "./slider-styles";
 class LedvanceLightControls extends LitElement {
  static properties={attrs:{attribute:false},mode:{attribute:false},disabled:{type:Boolean,reflect:true},language:{attribute:false},h:{state:true},s:{state:true},brightness:{state:true},kelvin:{state:true}};
  declare attrs:Attributes;declare mode:LightMode;declare disabled:boolean;declare language?:string;
@@ -22,7 +23,7 @@ class LedvanceLightControls extends LitElement {
  private slider(label:string,value:number,min:number,max:number,track:string,onInput:(v:number)=>void,onCommit:()=>void,unit:string,known=true){
    return html`<label><span>${label}<b>${known?Math.round(value)+unit:"—"}</b></span><input type="range" min=${min} max=${max} .value=${String(value)} style=${"--track:"+track} ?disabled=${this.disabled||!known} @input=${(e:Event)=>{this.dragging=true;onInput(Number((e.target as HTMLInputElement).value));}} @change=${()=>{if(!this.dragging)return;this.dragging=false;if(!this.disabled&&known)onCommit();else this.sync();}} @pointercancel=${()=>{this.dragging=false;this.sync();}} @blur=${()=>{if(this.dragging&&this.pointer===undefined){this.dragging=false;this.sync();}}}></label>`;
  }
- static styles=css`
+ static styles=[css`
  :host{display:grid;gap:14px;min-width:0;container-type:inline-size}
  .picker{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:center}
  .wheel{width:100%;aspect-ratio:1;border-radius:50%;position:relative;touch-action:none;background:radial-gradient(circle closest-side,white,rgba(255,255,255,0)),conic-gradient(red 0deg,yellow 60deg,lime 120deg,cyan 180deg,blue 240deg,magenta 300deg,red 360deg);cursor:crosshair;max-width:250px;justify-self:center}
@@ -37,13 +38,10 @@ class LedvanceLightControls extends LitElement {
  small{grid-column:1/-1;color:var(--secondary-text-color);text-align:center}
  label{display:grid;gap:8px;min-width:0}
  label span{display:flex;justify-content:space-between;font-size:.9rem}
- input[type=range]{appearance:none;width:100%;height:14px;margin:6px 0;border-radius:12px;background:var(--track);box-shadow:inset 0 0 0 1px #8885;cursor:pointer}
- input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;border:3px solid white;border-radius:50%;background:#666;box-shadow:0 1px 5px #0008}
- input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid white;border-radius:50%;background:#666;box-shadow:0 1px 5px #0008}
  input:disabled{opacity:.5;cursor:default}
  @container (max-width:260px){.picker{grid-template-columns:1fr}.palette{grid-template-columns:repeat(4,minmax(0,1fr))}.wheel{max-width:190px}}
  button:focus-visible,input:focus-visible{outline:2px solid var(--primary-color);outline-offset:4px}
- `;
+ `,sliderStyles];
  render(){const t=strings(this.language),[lo,hi]=kelvinRange(this.attrs);
  const hsKnown=storedHS(this.attrs)!==undefined,bKnown=storedBrightness(this.attrs,this.mode==="colour"?"colour":"white")!==undefined,kKnown=storedKelvin(this.attrs)!==undefined;
  const color=selectedColour(this.h,this.s),full=hsColor(this.h,100);

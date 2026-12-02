@@ -39,3 +39,10 @@ export function draftChanged(d:SceneDraft):boolean{
 export function managementSelection(scenes:Scene[],activeEffect?:string):string{
  return activeEffect?scenes.find(s=>s.effect===activeEffect)?.id??"":"";
 }
+
+/** Basic editor authoring limit, matching the observed OEM editor UI. */
+export const MAX_BASIC_BLOCKS=8;
+export function addBlock(d:SceneDraft):SceneDraft{
+ return d.blocks.length>=MAX_BASIC_BLOCKS?d:{...d,blocks:[...d.blocks,{...(d.blocks[d.blocks.length-1]??newBlock())}]};
+}
+export function hasSceneName(d:SceneDraft):boolean{return !!d.name.trim();}

@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {newDraft,newBlock,patchBlock,moveBlock,setGlobal,hasMixed,samePayload,sceneConflict,managementActions,managementSelection,draftChanged} from "../src/scene-draft";
+import {newDraft,newBlock,addBlock,MAX_BASIC_BLOCKS,hasSceneName,patchBlock,moveBlock,setGlobal,hasMixed,samePayload,sceneConflict,managementActions,managementSelection,draftChanged} from "../src/scene-draft";
 import type {Scene} from "../src/api";
 const scene:Scene={id:"user:test",name:"Original",source:"user",category:"",effect:"Original",header:5,payload:"test",valid:true,issues:[],blocks:[{...newBlock(),timing_b:70,white_brightness:42},{...newBlock(),hue:300,transition:1}]};
 describe("lossless scene drafts",()=>{
@@ -16,4 +16,10 @@ describe("scene management workflow",()=>{
  it("allows scratch creation without selection and deletion of invalid user scenes",()=>{expect(managementActions()).toEqual({create:true,copy:false,edit:false,delete:false});expect(managementActions({...scene,valid:false})).toEqual({create:true,copy:false,edit:false,delete:true});});
  it("preselects only the active effect if available",()=>{expect(managementSelection([scene],"Original")).toBe(scene.id);expect(managementSelection([scene],"missing")).toBe("");expect(managementSelection([scene])).toBe("");});
  it("detects dirty new, copied and existing drafts without false positives",()=>{for(const d of [newDraft(),newDraft(scene,true),newDraft(scene)]){expect(draftChanged(d)).toBe(false);expect(draftChanged({...d,name:"Changed"})).toBe(true);expect(draftChanged(patchBlock(d,0,{hue:42}))).toBe(true);}});
+});
+
+describe("basic editor authoring limits",()=>{
+ it("allows eight blocks and rejects a ninth without mutating draft",()=>{let d=newDraft();while(d.blocks.length<MAX_BASIC_BLOCKS)d=addBlock(d);expect(d.blocks.length).toBe(8);expect(addBlock(d)).toBe(d);expect(d.blocks[7]).toEqual(d.blocks[6]);expect(d.blocks[7]).not.toBe(d.blocks[6]);});
+ it("preserves existing longer scenes",()=>{const longer={...scene,blocks:Array.from({length:9},()=>newBlock())};const d=newDraft(longer);expect(d.blocks.length).toBe(9);expect(samePayload(d)).toBe(true);expect(addBlock(d)).toBe(d);});
+ it("requires a nonblank scene name",()=>{expect(hasSceneName(newDraft())).toBe(false);expect(hasSceneName({...newDraft(),name:"  "})).toBe(false);expect(hasSceneName({...newDraft(),name:"Test"})).toBe(true);});
 });
