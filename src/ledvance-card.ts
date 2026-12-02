@@ -1,13 +1,15 @@
 import { LitElement, html, css, nothing } from "lit";
-import { discover, listScenes, selectableDevices, canWrite, CommandGate, lightCommand, type Hass, type Device, type SceneList, type CardConfig } from "./api";
+import { discover, listScenes, selectableDevices, canWrite, CommandGate, lightCommand, canManage, encodeScene, mutateScene, type Hass, type Device, type SceneList, type CardConfig } from "./api";
 import "./card-editor";
 import "./light-controls";
 import "./scene-grid";
+import "./scene-editor";
+import {newDraft,samePayload,sceneConflict,type SceneDraft} from "./scene-draft";
 import {modeOf,capabilities,restoreMode,lampColour,networkLabel,type LightMode} from "./light-model";
 import { strings } from "./localize";
 
 class LedvanceLightsCard extends LitElement {
-  static properties = { hass: {attribute:false}, config: {state:true}, device:{state:true}, library:{state:true}, error:{state:true}, busy:{state:true}, sending:{state:true}, commandError:{state:true}, tab:{state:true} };
+  static properties = { hass: {attribute:false}, config: {state:true}, device:{state:true}, library:{state:true}, error:{state:true}, busy:{state:true}, sending:{state:true}, commandError:{state:true}, tab:{state:true},draft:{state:true},saving:{state:true},editorError:{state:true} };
   declare hass?: Hass;
   declare config?: CardConfig;
   declare device?: Device;
@@ -15,6 +17,7 @@ class LedvanceLightsCard extends LitElement {
   declare error: string;
   declare busy: boolean;
   declare sending:boolean;declare commandError:boolean;declare tab?:LightMode;
+  declare draft?:SceneDraft;declare saving:boolean;declare editorError:string;
   private gate=new CommandGate();
   private configGeneration=0;
   private generation = 0;
@@ -25,10 +28,10 @@ class LedvanceLightsCard extends LitElement {
     try { const devices=selectableDevices(await discover(hass)); return {entity:devices[0]?.entity_id??""}; }
     catch {return {entity:""};}
   }
-  constructor() { super(); this.error=""; this.busy=false;this.sending=false;this.commandError=false; }
+  constructor() { super(); this.error=""; this.busy=false;this.sending=false;this.commandError=false;this.saving=false;this.editorError=""; }
   setConfig(config: CardConfig) {
     if (!config || (config.entity && !config.entity.startsWith("light."))) throw new Error("A light entity is required");
-    this.generation++;this.configGeneration++;this.queued=false;this.tab=undefined;this.commandError=false;
+    this.draft=undefined;this.editorError="";this.generation++;this.configGeneration++;this.queued=false;this.tab=undefined;this.commandError=false;
     this.device=undefined; this.library=undefined; this.error=""; this.busy=false;
     this.config={...config};
   }
@@ -36,11 +39,54 @@ class LedvanceLightsCard extends LitElement {
   getGridOptions(){return {columns:12,min_columns:6,rows:"auto",min_rows:3};}
   private async command(action:"turn_on"|"turn_off",data:Record<string,unknown>={}){
     const hass=this.hass,device=this.device,state=this.config?.entity?hass?.states[this.config.entity]:undefined;
-    if(!this.isConnected||!hass||!device||device.entity_id!==this.config?.entity||this.gate.busy||!canWrite(device,this.library,state)||this.error)return;
+    if(!this.isConnected||!hass||!device||device.entity_id!==this.config?.entity||(this.gate.busy||this.saving||!!this.draft)||!canWrite(device,this.library,state)||this.error)return;
     const g=this.configGeneration;this.sending=true;this.commandError=false;
     try{await this.gate.run(true,()=>lightCommand(hass,device,action,data));}
     catch{if(g===this.configGeneration){this.commandError=true;this.tab=undefined;}}
     finally{this.sending=false;if(g===this.configGeneration)void this.refresh();}
+  }
+  private openEditor(id?:string,copy=false){
+    if(this.saving||this.sending||!canManage(this.device,this.library))return;
+    const scene=id?this.library?.scenes.find(s=>s.id===id):undefined;
+    if(id&&(!scene||!scene.valid))return;
+    this.editorError="";this.draft=newDraft(scene,copy||scene?.source==="tuya");this.tab="scene";
+  }
+  private async saveDraft(){
+    const d=this.draft,h=this.hass,device=this.device,library=this.library,g=this.configGeneration;
+    if(!d||!h||!device||!library||this.saving||this.sending||!d.name.trim()||!canManage(device,library))return;
+    this.saving=true;this.editorError="";
+    try{
+      const latest=await listScenes(h,device);
+      if(g!==this.configGeneration||!this.isConnected)return;
+      if(!canManage(device,latest)||sceneConflict(d,latest.scenes))throw Error(strings(h.language).sceneConflict);
+      const edit=d.original&&!d.copy;
+      let payload:string|undefined;
+      if(!edit||!samePayload(d)){
+        const encoded=await encodeScene(h,d.header,d.blocks);
+        if(!encoded.valid)throw Error(encoded.issues.filter(i=>!i.warning).map(i=>i.message).join("; ")||strings(h.language).invalidScene);
+        if(encoded.issues.some(i=>i.warning)&&!window.confirm(encoded.issues.filter(i=>i.warning).map(i=>i.message).join("\n")))return;
+        payload=encoded.payload;
+      }
+      if(g!==this.configGeneration||!this.isConnected||!canManage(this.device,this.library))return;
+      await mutateScene(h,device,latest,edit?"update_scene":"create_scene",{name:d.name.trim(),...(payload!==undefined?{payload}:{}),...(edit?{scene_id:d.original!.id}:{})});
+      if(g===this.configGeneration){this.draft=undefined;this.tab="scene";void this.refresh();}
+    }catch(e){if(g===this.configGeneration)this.editorError=e instanceof Error?e.message:strings(h.language).commandError;}
+    finally{this.saving=false;}
+  }
+  private async deleteScene(id:string){
+    const h=this.hass,device=this.device,library=this.library,g=this.configGeneration;
+    const scene=library?.scenes.find(s=>s.id===id);
+    if(!h||!device||!library||this.saving||this.sending||scene?.source!=="user"||!canManage(device,library))return;
+    if(!window.confirm(strings(h.language).deleteConfirm+" "+scene.name+"?"))return;
+    this.saving=true;this.editorError="";
+    try{
+      const latest=await listScenes(h,device);
+      if(g!==this.configGeneration||!this.isConnected)return;
+      if(sceneConflict(newDraft(scene),latest.scenes))throw Error(strings(h.language).sceneConflict);
+      await mutateScene(h,device,latest,"delete_scene",{scene_id:id});
+      if(g===this.configGeneration)void this.refresh();
+    }catch(e){if(g===this.configGeneration)this.editorError=e instanceof Error?e.message:strings(h.language).commandError;}
+    finally{this.saving=false;}
   }
   private selectScene(id:string){
     const scene=this.library?.scenes.find(s=>s.id===id);
@@ -48,7 +94,7 @@ class LedvanceLightsCard extends LitElement {
   }
   private selectMode(mode:LightMode){
     const state=this.config?.entity?this.hass?.states[this.config.entity]:undefined;
-    if(!state||this.sending)return;
+    if(!state||this.sending||this.saving||this.draft)return;
     if(mode==="scene"){this.tab=mode;return;}
     const data=restoreMode(state.attributes,mode);
     if(!data)return;
@@ -115,9 +161,9 @@ class LedvanceLightsCard extends LitElement {
     const state=this.config?.entity ? this.hass?.states[this.config.entity] : undefined;
     const active=state?.attributes.effect;
     const available=state && ["on","off"].includes(state.state);
-    const actual=modeOf(state?.attributes??{},this.library?.work_mode),mode=this.tab??actual;
+    const actual=modeOf(state?.attributes??{},this.library?.work_mode),mode=this.draft?"scene":this.tab??actual;
     const caps=capabilities(state?.attributes??{});
-    const disabled=this.sending||!!this.error||!canWrite(this.device,this.library,state);
+    const disabled=this.sending||this.saving||!!this.draft||!!this.error||!canWrite(this.device,this.library,state);
     const on=state?.state==="on",colour=lampColour(state?.attributes??{},actual,on);
     return html`<ha-card aria-busy=${this.sending||this.busy}>
       <header><ha-icon class=${"icon"+(on?" on":"")} icon=${!available?"mdi:lightbulb-alert-outline":on?(actual==="scene"?"mdi:lightbulb-group":"mdi:lightbulb"):"mdi:lightbulb-outline"} style=${colour?"--lamp-colour:"+colour:""} role="img" aria-label=${!available?t.unavailable:on?t.on:t.off}></ha-icon><div class="grow">
@@ -132,7 +178,8 @@ class LedvanceLightsCard extends LitElement {
       ${this.device&&state&&((caps.white&&!restoreMode(state.attributes,"white"))||(caps.colour&&!restoreMode(state.attributes,"colour")))?html`<p role="status">${t.missingSettings}</p>`:nothing}
       ${this.device?html`<div class="modes">${(["white","colour","scene"] as const).map(m=>html`<button aria-pressed=${mode===m} ?disabled=${disabled||(m==="white"&&(!caps.white||!restoreMode(state?.attributes??{},"white")))||(m==="colour"&&(!caps.colour||!restoreMode(state?.attributes??{},"colour")))} @click=${()=>this.selectMode(m)}><ha-icon icon=${m==="white"?"mdi:white-balance-sunny":m==="colour"?"mdi:palette":"mdi:creation"}></ha-icon>${t[m]}</button>`)}</div>`:nothing}
       ${mode!=="scene"&&state?html`<ledvance-light-controls .attrs=${state.attributes} .mode=${mode} .language=${this.hass?.language} .disabled=${disabled||state.state!=="on"||actual!==mode} @light-command=${(e:CustomEvent)=>this.command("turn_on",e.detail)}></ledvance-light-controls>`:nothing}
-      ${mode==="scene"&&this.library?html`<ledvance-scene-grid .scenes=${this.library.scenes} .activeEffect=${on&&actual==="scene"&&typeof active==="string"?active:undefined} .disabled=${disabled} .language=${this.hass?.language} @scene-select=${(e:CustomEvent<{id:string}>)=>this.selectScene(e.detail.id)}></ledvance-scene-grid>`:nothing}
+      ${this.draft?html`<ledvance-scene-editor .draft=${this.draft} .language=${this.hass?.language} .disabled=${!canManage(this.device,this.library)} .pending=${this.saving} .message=${this.editorError} @draft-change=${(e:CustomEvent<SceneDraft>)=>{if(!this.saving)this.draft=e.detail;}} @draft-save=${()=>this.saveDraft()} @draft-cancel=${()=>{if(!this.saving){this.draft=undefined;this.editorError="";}}}></ledvance-scene-editor>`:mode==="scene"&&this.library?html`<ledvance-scene-grid .manage=${!this.saving&&!this.sending&&canManage(this.device,this.library)} @scene-edit=${(e:CustomEvent<{id?:string;copy?:boolean}>)=>this.openEditor(e.detail.id,e.detail.copy)} @scene-delete=${(e:CustomEvent<{id:string}>)=>this.deleteScene(e.detail.id)} .scenes=${this.library.scenes} .activeEffect=${on&&actual==="scene"&&typeof active==="string"?active:undefined} .disabled=${disabled} .language=${this.hass?.language} @scene-select=${(e:CustomEvent<{id:string}>)=>this.selectScene(e.detail.id)}></ledvance-scene-grid>`:nothing}
+    ${!this.draft&&this.editorError?html`<p role="alert">${this.editorError}</p>`:nothing}
     </ha-card>`;
   }
 }

@@ -62,3 +62,16 @@ export async function lightCommand(hass: Hass, device: Device, action: "turn_on"
   if (!device.entity_id || !device.available || !device.can_control) throw new Error("Control unavailable");
   return hass.callWS({type:"call_service",domain:"light",service:action,service_data:data,target:{entity_id:device.entity_id}});
 }
+
+export function canManage(device?:Device,library?:SceneList):boolean{
+ return !!(device?.storage_available&&device.can_manage_scenes&&library?.can_manage_scenes);
+}
+export async function encodeScene(hass:Hass,header:number,blocks:SceneBlock[]):Promise<SceneDescription>{
+ const r=requireV1(await hass.callWS<SceneDescription&{version:number}>({type:"hass_ledvance/scenes/encode",header,blocks}));
+ if(typeof r.payload!=="string"||!Array.isArray(r.issues)||typeof r.valid!=="boolean")throw Error("Invalid encode response");
+ return r;
+}
+export async function mutateScene(hass:Hass,device:Device,library:SceneList,action:"create_scene"|"update_scene"|"delete_scene",data:{name?:string;payload?:string;scene_id?:string}){
+ if(!canManage(device,library))throw Error("Scene management unavailable");
+ return hass.callWS({type:"call_service",domain:"hass_ledvance",service:action,service_data:{...data,entry_id:device.entry_id}});
+}
