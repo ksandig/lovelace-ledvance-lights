@@ -15,8 +15,7 @@ class LedvanceSceneEditor extends LitElement{
  }
  private range(label:string,field:"timing_a"|"saturation"|"value",max:number,min=0){
   const t=strings(this.language),v=uniform(this.draft,field);
-  const track=field==="timing_a"?"linear-gradient(90deg,var(--divider-color),var(--primary-color))":flowingBackground(this.draft.blocks.map(b=>field==="saturation"?hsColor(b.hue%360,100):hsColor(b.hue%360,b.saturation/10)));
-  const gradient=field==="timing_a"?track:field==="saturation"?`linear-gradient(90deg,white,${this.draft.blocks.map(b=>hsColor(b.hue%360,100)).join(",")})`:`linear-gradient(90deg,#222,${this.draft.blocks.map(b=>hsColor(b.hue%360,b.saturation/10)).join(",")})`;
+  const gradient=field==="timing_a"?"linear-gradient(90deg,var(--divider-color),var(--primary-color))":field==="saturation"?`linear-gradient(90deg,white,${this.draft.blocks.map(b=>hsColor(b.hue%360,100)).join(",")})`:`linear-gradient(90deg,#222,${this.draft.blocks.map(b=>hsColor(b.hue%360,b.saturation/10)).join(",")})`;
   return html`<label><span>${label} <b>${hasMixed(this.draft,field)?t.mixed:v===undefined?"—":Math.round(v/(max===1000?10:1))+" %"}</b></span><input type="range" min=${min} max=${max} step=${max===1000?10:1} style=${"--track:"+gradient} .value=${String(v??Math.round(max/2))} @change=${(e:Event)=>{const el=e.target as HTMLInputElement;if(!this.global(field,Number(el.value)))el.value=String(v??Math.round(max/2));}}></label>`;
  }
  private cancel(){
@@ -38,8 +37,8 @@ class LedvanceSceneEditor extends LitElement{
  <p>${t.basicNotice}</p>
  ${repeat(d.blocks,(_,i)=>i,(b,i)=>html`<div class="block"><div class="row"><span class="swatch" style=${"background:"+blockColour(b)}></span><strong class="grow">${t.colour} ${i+1}</strong><button aria-label=${t.moveUp} ?disabled=${i===0} @click=${()=>this.change(moveBlock(d,i,-1))}>↑</button><button aria-label=${t.moveDown} ?disabled=${i===d.blocks.length-1} @click=${()=>this.change(moveBlock(d,i,1))}>↓</button><button aria-label=${t.removeBlock} ?disabled=${d.blocks.length<=1} @click=${()=>this.change({...d,blocks:d.blocks.filter((_,j)=>j!==i)})}>×</button></div><label>${t.hue} <b>${b.hue}°</b><input type="range" min="0" max="360" style="--track:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)" .value=${String(b.hue)} @input=${(e:Event)=>this.change(patchBlock(this.draft,i,{hue:Number((e.target as HTMLInputElement).value)}))}></label></div>`)}
  <button ?disabled=${d.blocks.length>=MAX_BASIC_BLOCKS} @click=${()=>this.change(addBlock(d))}>+ ${t.addBlock}</button>
- ${d.blocks.length>=6?html`<small>${t.blockLimit}</small>`:nothing}
- </fieldset><div class="editor-foot">${this.actions()}</div>`;
+ ${d.blocks.length>=MAX_BASIC_BLOCKS?html`<small>${t.blockLimit}</small>`:nothing}
+ </fieldset><div class="editor-foot">${this.actions()}</div>${this.message?html`<p class="error" role="status">${this.message}</p>`:nothing}`;
  }
 }
 if(!customElements.get("ledvance-scene-editor"))customElements.define("ledvance-scene-editor",LedvanceSceneEditor);
