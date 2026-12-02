@@ -1,0 +1,19 @@
+import {describe,it,expect,vi} from "vitest";
+import {newDraft,newBlock,patchBlock,hasMixed} from "../src/scene-draft";
+import {previewDraft,commitSlider,editorBlockColour,sliderTrack,sameTarget,type SliderTarget} from "../src/scene-editor-model";
+import {blockColour} from "../src/scene-preview";
+
+describe("editor slider transactions",()=>{
+ const value={field:"value"} as const;
+ it("previews without mutating the committed draft",()=>{const d=newDraft();const p=previewDraft(d,{base:d,target:value,value:350});expect(p.blocks.every(b=>b.value===350)).toBe(true);expect(d.blocks.every(b=>b.value===1000)).toBe(true);expect(previewDraft(d)).toBe(d);});
+ it("rejects stale previews after draft replacement",()=>{const d=newDraft(),next={...d,name:"new"};expect(previewDraft(next,{base:d,target:value,value:350})).toBe(next);});
+ it("normalizes mixed values only on confirmed commit",()=>{const d=patchBlock(newDraft(),1,{value:200,white_brightness:42});const confirm=vi.fn(()=>false);expect(hasMixed(d,"value")).toBe(true);previewDraft(d,{base:d,target:value,value:350});expect(confirm).not.toHaveBeenCalled();expect(commitSlider(d,value,350,confirm)).toBe(d);expect(confirm).toHaveBeenCalledTimes(1);const next=commitSlider(d,value,350,()=>true);expect(next.blocks.map(b=>b.value)).toEqual([350,350]);expect(next.blocks[1].white_brightness).toBe(42);});
+ it("preserves unequal timing until explicit confirmation",()=>{const d=patchBlock(newDraft(),0,{timing_b:70});const target={field:"timing_a"} as const;expect(commitSlider(d,target,50,()=>false)).toBe(d);const n=commitSlider(d,target,50,()=>true);expect(n.blocks.every(b=>b.timing_a===50&&b.timing_b===50)).toBe(true);});
+ it("commits uniform values without asking and keeps no-op identity",()=>{const d=newDraft(),confirm=vi.fn(()=>false);expect(commitSlider(d,value,1000,confirm)).toBe(d);expect(commitSlider(d,value,350,confirm).blocks[0].value).toBe(350);expect(confirm).not.toHaveBeenCalled();});
+ it("previews and commits hue only for the selected block",()=>{const d=newDraft(),target={field:"hue",index:1} as const;const p=previewDraft(d,{base:d,target,value:30});expect(p.blocks[0]).toBe(d.blocks[0]);expect(p.blocks[1]).toEqual({...d.blocks[1],hue:30});expect(commitSlider(d,target,30,()=>false)).toEqual(p);expect(commitSlider(d,{field:"hue",index:8},30,()=>true)).toBe(d);expect(sameTarget(target,{field:"hue",index:0})).toBe(false);});
+});
+describe("editor colour representation",()=>{
+ it("ignores RGB brightness including zero but retains saturation",()=>{const b={...newBlock(),hue:0};expect(editorBlockColour({...b,value:350})).toBe("rgb(255,0,0)");expect(editorBlockColour({...b,value:0})).toBe("rgb(255,0,0)");expect(editorBlockColour({...b,saturation:0,value:350})).toBe("rgb(255,255,255)");expect(blockColour({...b,value:0})).toBe("rgb(0,0,0)");});
+ it("shows white-channel chromaticity independently of white brightness",()=>{const b={...newBlock(),value:0,white_brightness:350,white_temperature:500};expect(editorBlockColour(b)).toBe(editorBlockColour({...b,white_brightness:1000}));expect(editorBlockColour(b)).not.toBe(blockColour(b));});
+ it("uses a neutral brightness track and separate saturation and hue tracks",()=>{const d=newDraft();expect(sliderTrack(d,{field:"value"})).toBe("linear-gradient(90deg,#000,#fff)");expect(sliderTrack(d,{field:"saturation"})).toContain("white,rgb");expect(sliderTrack(d,{field:"hue",index:0})).toContain("red,yellow,lime");});
+});
