@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import { discover, listScenes, selectableDevices, canWrite, CommandGate, lightCommand, type Hass, type Device, type SceneList, type CardConfig } from "./api";
 import "./card-editor";
 import "./light-controls";
+import "./scene-grid";
 import {modeOf,capabilities,restoreMode,lampColour,networkLabel,type LightMode} from "./light-model";
 import { strings } from "./localize";
 
@@ -40,6 +41,10 @@ class LedvanceLightsCard extends LitElement {
     try{await this.gate.run(true,()=>lightCommand(hass,device,action,data));}
     catch{if(g===this.configGeneration){this.commandError=true;this.tab=undefined;}}
     finally{this.sending=false;if(g===this.configGeneration)void this.refresh();}
+  }
+  private selectScene(id:string){
+    const scene=this.library?.scenes.find(s=>s.id===id);
+    if(scene?.valid&&scene.effect)void this.command("turn_on",{effect:scene.effect});
   }
   private selectMode(mode:LightMode){
     const state=this.config?.entity?this.hass?.states[this.config.entity]:undefined;
@@ -127,7 +132,7 @@ class LedvanceLightsCard extends LitElement {
       ${this.device&&state&&((caps.white&&!restoreMode(state.attributes,"white"))||(caps.colour&&!restoreMode(state.attributes,"colour")))?html`<p role="status">${t.missingSettings}</p>`:nothing}
       ${this.device?html`<div class="modes">${(["white","colour","scene"] as const).map(m=>html`<button aria-pressed=${mode===m} ?disabled=${disabled||(m==="white"&&(!caps.white||!restoreMode(state?.attributes??{},"white")))||(m==="colour"&&(!caps.colour||!restoreMode(state?.attributes??{},"colour")))} @click=${()=>this.selectMode(m)}><ha-icon icon=${m==="white"?"mdi:white-balance-sunny":m==="colour"?"mdi:palette":"mdi:creation"}></ha-icon>${t[m]}</button>`)}</div>`:nothing}
       ${mode!=="scene"&&state?html`<ledvance-light-controls .attrs=${state.attributes} .mode=${mode} .language=${this.hass?.language} .disabled=${disabled||state.state!=="on"||actual!==mode} @light-command=${(e:CustomEvent)=>this.command("turn_on",e.detail)}></ledvance-light-controls>`:nothing}
-      ${mode==="scene"&&this.library?html`<p class="status">${t.scenes}: ${this.library.scenes.length}</p><div class="grid">${this.library.scenes.map(s=>html`<button class="tile ${state?.state==="on"&&s.effect!=null&&s.effect===active?"active":""}" ?disabled=${disabled||!s.valid||!s.effect} @click=${()=>this.command("turn_on",{effect:s.effect})}>${s.name}</button>`)}</div>`:nothing}
+      ${mode==="scene"&&this.library?html`<ledvance-scene-grid .scenes=${this.library.scenes} .activeEffect=${on&&actual==="scene"&&typeof active==="string"?active:undefined} .disabled=${disabled} .language=${this.hass?.language} @scene-select=${(e:CustomEvent<{id:string}>)=>this.selectScene(e.detail.id)}></ledvance-scene-grid>`:nothing}
     </ha-card>`;
   }
 }
