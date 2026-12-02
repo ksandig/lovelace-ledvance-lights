@@ -4,7 +4,8 @@
 - E2c.2: visual setup and state synchronization accepted (13/13, 2026-12-01). Restricted access and disconnect scenarios remain for QA.
 - E2c.3: power, white and colour controls; circular presets, integrated gradient tracks, Sections getGridOptions and responsive layout. Native effect selection; animated tiles follow in E2c.4. Prototype 004 live acceptance: 22/23; colour preview at low brightness and transient layout shifts require polish.
 - E2c.3a: brightness-independent colour/white previews, state-aware lamp icon, network mode in header, stable pending/refresh layout, compact mode buttons; Prototype 005 live recheck passed (20/20); E2c.3 colour preview criterion resolved. Minor follow-up: dim preview swatches when controls are disabled, matching existing controls; visual recheck pending.
-- E2c.4: responsive scene tiles with decoded static palettes and illustrative jump/fade animations; all/static/dynamic/user filters; native activation; visible active indicator; pause/resume, viewport visibility, document visibility and reduced motion. Prototype 006 includes disabled-preview CSS follow-up; CI and live acceptance pending.
+- E2c.4: responsive scene tiles with decoded static palettes and illustrative jump/fade animations; all/static/dynamic/user filters; native activation; visible active indicator; pause/resume, viewport visibility, document visibility and reduced motion. Prototype 006 live feedback: full-tile temporal animation too busy; disabled-preview CSS did not take effect.
+- E2c.4a: approved spatial gradient animation, 10–24 s seamless cycles, no separate palette strip; fix Lit disabled attribute reflection. Prototype 007 CI and visual acceptance pending.
 - E2c.5: Basic scene editor.
 - E2c.6: Advanced HSV field, exact block values, import/export and server validation.
 - E2c.7: browser, mobile, light/dark theme, non-admin and failure tests.

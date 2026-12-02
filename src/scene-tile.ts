@@ -1,5 +1,5 @@
 import {LitElement,html,css,nothing} from "lit";
-import {previewPlan,paletteBackground,isDynamic,type PreviewPlan} from "./scene-preview";
+import {previewPlan,paletteBackground,flowingBackground,isDynamic,type PreviewPlan} from "./scene-preview";
 import type {Scene} from "./api";
 import {strings} from "./localize";
 
@@ -45,12 +45,12 @@ class LedvanceSceneTile extends LitElement{
    const running=this.isConnected&&this.visible&&!document.hidden&&this.motion&&!this.media?.matches&&!!this.plan?.animated;
    if(!running){
      this.animation?.pause();
-     if(target)target.hidden=true;
+     if(target)target.hidden=!this.plan?.animated;
      return;
    }
    if(!target||!this.plan)return;
    if(typeof target.animate!=="function")return;
-   if(!this.animation)this.animation=target.animate(this.plan.frames.map(f=>({backgroundColor:f.color,offset:f.offset,easing:f.easing})),{duration:this.plan.duration,iterations:Infinity});
+   if(!this.animation)this.animation=target.animate([{transform:"translateX(0%)"},{transform:"translateX(-50%)"}],{duration:this.plan.duration,iterations:Infinity,easing:"linear"});
    target.hidden=false;
    this.animation.play();
  }
@@ -61,9 +61,8 @@ class LedvanceSceneTile extends LitElement{
  button.active{border-color:var(--primary-color);outline:2px solid var(--primary-color);outline-offset:-2px}
  button:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
  .preview{position:relative;display:block;margin:5px 5px 0;border-radius:8px;overflow:hidden;border:1px solid var(--divider-color)}
- .animation{position:absolute;inset:0}
+ .animation{position:absolute;top:0;bottom:0;left:0;width:200%;pointer-events:none}
  .animation[hidden]{display:none}
- .palette{position:absolute;inset:auto 0 0;height:9px;border-top:1px solid #fff5}
  .check{position:absolute;top:5px;right:5px;border-radius:50%;background:var(--card-background-color);color:var(--primary-color);padding:3px;--mdc-icon-size:16px}
  .body{display:grid;gap:4px;padding:8px;align-content:start;min-width:0}
  .name{font-size:.9rem;font-weight:500;overflow-wrap:anywhere}
@@ -75,7 +74,7 @@ class LedvanceSceneTile extends LitElement{
    if(!s)return nothing;
    const palette=paletteBackground(p?.colors??[]);
    return html`<button class=${this.active?"active":""} aria-pressed=${this.active} aria-label=${s.name+(this.active?" – "+t.activeScene:"")} ?disabled=${this.disabled||!s.valid||!s.effect} @click=${()=>this.dispatchEvent(new CustomEvent("scene-select",{detail:{id:s.id},bubbles:true,composed:true}))}>
-   <span class="preview" style=${"background:"+palette} aria-hidden="true"><span class="animation" hidden></span>${p?.animated?html`<span class="palette" style=${"background:"+palette}></span>`:nothing}${this.active?html`<ha-icon class="check" icon="mdi:check"></ha-icon>`:nothing}</span>
+   <span class="preview" style=${"background:"+palette} aria-hidden="true"><span class="animation" ?hidden=${!p?.animated} style=${"background:"+flowingBackground(p?.colors??[])}></span>${this.active?html`<ha-icon class="check" icon="mdi:check"></ha-icon>`:nothing}</span>
    <span class="body"><span class="name">${s.name}</span><span class="meta">${s.source==="user"?html`<ha-icon icon="mdi:account"></ha-icon>`:nothing}<span>${!s.valid?t.invalidScene:isDynamic(s)?t.dynamicFilter:t.staticFilter}</span></span></span>
    </button>`;
  }

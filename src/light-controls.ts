@@ -2,7 +2,7 @@ import { LitElement,html,css } from "lit";
 import { hsFromPoint,hsColor,brightnessValue,kelvinRange,storedHS,storedBrightness,storedKelvin,selectedColour,selectedWhite,type Attributes,type LightMode } from "./light-model";
 import { strings } from "./localize";
 class LedvanceLightControls extends LitElement {
- static properties={attrs:{attribute:false},mode:{attribute:false},disabled:{type:Boolean},language:{attribute:false},h:{state:true},s:{state:true},brightness:{state:true},kelvin:{state:true}};
+ static properties={attrs:{attribute:false},mode:{attribute:false},disabled:{type:Boolean,reflect:true},language:{attribute:false},h:{state:true},s:{state:true},brightness:{state:true},kelvin:{state:true}};
  declare attrs:Attributes;declare mode:LightMode;declare disabled:boolean;declare language?:string;
  declare h:number;declare s:number;declare brightness:number;declare kelvin:number;
  private dragging=false;
