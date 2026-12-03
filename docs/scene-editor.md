@@ -8,7 +8,7 @@ The Basic editor is the default. Select **Use Advanced Editor** in the managemen
 
 Expand a colour block to edit its individual hue, saturation and brightness, including fully dark blocks. The first block opens by default. Add, remove or reorder blocks as needed (at least one block must remain).
 
-Speed and transition are global controls. Speed sets both timing bytes for all blocks; transition sets static, jump or fade across the draft. Changing mixed values requires confirmation. Untouched precise values, the header and hidden white channels are preserved. Editing previews are local; no light commands are sent. Editor swatches represent stored chromaticity even for dark blocks, whereas scene tiles reflect output-dependent colours.
+Speed and transition are global controls. Speed sets both timing bytes for all blocks; transition sets static, jump or fade across the draft. Changing mixed values requires confirmation. Untouched precise values, the header and hidden white channels are preserved. Editing previews are local; no light commands are sent. Editor swatches show nonzero RGB chromaticity at full display brightness. A block with zero RGB value and no active white channel is rendered black; white-only blocks retain their temperature preview. Scene tiles reflect output-dependent colours.
 
 ## Advanced editor
 
