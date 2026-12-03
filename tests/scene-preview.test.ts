@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import type {Scene,SceneBlock} from "../src/api";
-import {blockColour,filterScenes,isDynamic,previewPlan,paletteBackground,flowingBackground} from "../src/scene-preview";
+import {blockColour,FILTERS,filterScenes,isDynamic,previewPlan,paletteBackground,flowingBackground} from "../src/scene-preview";
 const b=(over:Partial<SceneBlock>={}):SceneBlock=>({timing_a:50,timing_b:50,transition:2,hue:120,saturation:1000,value:1000,white_brightness:0,white_temperature:0,...over});
 const s=(blocks:SceneBlock[],source:Scene["source"]="tuya",valid=true):Scene=>({id:source+blocks.length,name:"Test",source,category:"",effect:"Test",payload:"example",header:1,blocks,valid,issues:[]});
 describe("scene previews",()=>{
@@ -38,5 +38,14 @@ describe("OEM flag previews and filters",()=>{
    const mood={...s([b(),b({hue:300})],"builtin"),category:"mood"};
    expect(previewPlan(mood)?.animated).toBe(true);
    expect(previewPlan({...mood,source:"user",category:"flag"})?.animated).toBe(true);
+ });
+});
+
+
+describe("F08 independent Tuya source filter",()=>{
+ it("selects only Tuya scenes and preserves source order",()=>{
+   const a=s([b()]),own=s([b()],"user"),flag={...s([b()],"builtin"),category:"flag"},mood={...s([b()],"builtin"),category:"mood"},last=s([b({transition:0})]);
+   expect(filterScenes([a,own,flag,mood,last],"tuya")).toEqual([a,last]);
+   expect(FILTERS).toEqual(["all","static","dynamic","user","tuya","mood","flag"]);
  });
 });

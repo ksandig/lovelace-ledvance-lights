@@ -7,7 +7,7 @@ import "./scene-editor";
 import "./advanced-scene-editor";
 import type {EditorRequest} from "./advanced-model";
 import {newDraft,samePayload,sceneConflict,type SceneDraft} from "./scene-draft";
-import {modeOf,capabilities,restoreMode,lampColour,networkLabel,type LightMode} from "./light-model";
+import {modeOf,capabilities,restoreMode,sceneModeCommand,powerAction,lampColour,networkLabel,type LightMode} from "./light-model";
 import { strings } from "./localize";
 
 class LedvanceLightsCard extends LitElement {
@@ -97,7 +97,12 @@ class LedvanceLightsCard extends LitElement {
   private selectMode(mode:LightMode){
     const state=this.config?.entity?this.hass?.states[this.config.entity]:undefined;
     if(!state||this.sending||this.saving||this.draft)return;
-    if(mode==="scene"){this.tab=mode;return;}
+    if(mode==="scene"){
+      this.tab=mode;
+      const data=sceneModeCommand(state.attributes,this.library?.work_mode);
+      if(data)void this.command("turn_on",data);
+      return;
+    }
     const data=restoreMode(state.attributes,mode);
     if(!data)return;
     this.tab=undefined;
@@ -142,7 +147,7 @@ class LedvanceLightsCard extends LitElement {
     button{font:inherit;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:12px;padding:10px;cursor:pointer;min-height:44px}
     button:disabled{opacity:.55;cursor:default}
     button:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
-    .icon{border-radius:14px;padding:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);flex:none}.icon.on{color:var(--lamp-colour,var(--primary-color))}
+    .icon{display:grid;place-items:center;width:48px;height:48px;min-height:48px;border:0;border-radius:14px;padding:12px;background:var(--secondary-background-color);color:var(--secondary-text-color);flex:none}.icon.on{color:var(--lamp-colour,var(--primary-color))}
     .grow{flex:1;min-width:0}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
     .tile{border:1px solid var(--divider-color);border-radius:12px;padding:12px;overflow-wrap:anywhere}
@@ -151,7 +156,6 @@ class LedvanceLightsCard extends LitElement {
     .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
     .modes button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-width:0;padding:6px 4px;overflow-wrap:anywhere;border-width:2px}
     .modes button[aria-pressed=true]{border:2px solid var(--primary-color);color:var(--primary-color)}
-    .power{flex:none}.power[aria-pressed=true]{color:var(--primary-color);border-color:var(--primary-color)}
     .tile{text-align:left}
     ha-card{min-width:0}
     .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
@@ -165,12 +169,12 @@ class LedvanceLightsCard extends LitElement {
     const actual=modeOf(state?.attributes??{},this.library?.work_mode),mode=this.draft?"scene":this.tab??actual;
     const caps=capabilities(state?.attributes??{});
     const disabled=this.sending||this.saving||!!this.draft||!!this.error||!canWrite(this.device,this.library,state);
-    const on=state?.state==="on",colour=lampColour(state?.attributes??{},actual,on);
+    const on=state?.state==="on",power=powerAction(state?.state),colour=lampColour(state?.attributes??{},actual,on);
     return html`<ha-card aria-busy=${this.sending||this.busy}>
-      <header><ha-icon class=${"icon"+(on?" on":"")} icon=${!available?"mdi:lightbulb-alert-outline":on?(actual==="scene"?"mdi:lightbulb-group":"mdi:lightbulb"):"mdi:lightbulb-outline"} style=${colour?"--lamp-colour:"+colour:""} role="img" aria-label=${!available?t.unavailable:on?t.on:t.off}></ha-icon><div class="grow">
+      <header><button class=${"icon"+(on?" on":"")} style=${colour?"--lamp-colour:"+colour:""} aria-label=${!available?t.unavailable:on?t.powerOff:t.powerOn} title=${!available?t.unavailable:on?t.powerOff:t.powerOn} aria-pressed=${on} ?disabled=${disabled||!power} @click=${()=>{if(power)void this.command(power);}}><ha-icon aria-hidden="true" icon=${!available?"mdi:lightbulb-alert-outline":on?(actual==="scene"?"mdi:lightbulb-group":"mdi:lightbulb"):"mdi:lightbulb-outline"}></ha-icon></button><div class="grow">
         <h2>${this.config?.name ?? this.device?.name ?? t.title}</h2>
         <p class="status">${networkLabel(this.device?.mode)}${!available?" · "+t.unavailable:""}</p>
-      </div><button class="power" aria-label=${t.power} aria-pressed=${state?.state==="on"} ?disabled=${disabled} @click=${()=>this.command(state?.state==="on"?"turn_off":"turn_on")}><ha-icon icon="mdi:power"></ha-icon></button></header>
+      </div></header>
       ${this.commandError?html`<p role="alert">${t.commandError}</p>`:nothing}
       ${this.error?html`<p role="alert">${t.error}</p>`:nothing}
       ${!this.config?.entity?html`<p>${t.select}</p>`:!this.busy&&!this.error&&!this.device?html`<p>${t.missing}</p>`:nothing}

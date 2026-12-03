@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {brightnessValue,modeOf,capabilities,hsFromPoint,hsColor,kelvinRange,storedHS,storedBrightness,storedKelvin,restoreMode,whitePreview,selectedColour,selectedWhite,lampColour,networkLabel} from "../src/light-model";
+import {brightnessValue,modeOf,capabilities,hsFromPoint,hsColor,kelvinRange,storedHS,storedBrightness,storedKelvin,restoreMode,sceneModeCommand,powerAction,whitePreview,selectedColour,selectedWhite,lampColour,networkLabel} from "../src/light-model";
 describe("light controls",()=>{
  it("maps brightness without sending zero",()=>{expect(brightnessValue(0)).toBe(3);expect(brightnessValue(100)).toBe(255);expect(brightnessValue(50)).toBe(128);});
  it("prioritizes actual effect over fallback color mode",()=>expect(modeOf({effect:"Wiese",color_mode:"hs"})).toBe("scene"));
@@ -32,4 +32,30 @@ describe("UI polish",()=>{
  it("shows selected white independent of brightness",()=>{expect(lampColour({stored_color_temp_kelvin:3000,brightness_white:1},"white",true)).toBe(selectedWhite(3000));});
  it("does not imply a live scene colour or an illuminated off state",()=>{expect(lampColour({stored_hs_color:[120,100]},"colour",false)).toBeUndefined();expect(lampColour({stored_hs_color:[120,100]},"scene",true)).toBeUndefined();});
  it("formats network modes without raw API identifiers",()=>{expect(networkLabel("lan_only")).toBe("LAN-only");expect(networkLabel("cloud_only")).toBe("Cloud-only");expect(networkLabel("hybrid")).toBe("Hybrid");expect(networkLabel()).toBe("—");});
+});
+
+
+describe("F09/F10 mode and power command decisions",()=>{
+ it("selects scene without brightness or payload from white, colour and music",()=>{
+   for(const work_mode of ["white","colour","music"]){
+     expect(sceneModeCommand({work_mode,brightness:123,effect:"old"})).toEqual({effect:"scene"});
+   }
+ });
+ it("does not resend scene when already reported in scene mode",()=>{
+   expect(sceneModeCommand({work_mode:"scene"})).toBeUndefined();
+   expect(sceneModeCommand({},"scene")).toBeUndefined();
+ });
+ it("prioritizes reported mode over fallback library mode",()=>{
+   expect(sceneModeCommand({work_mode:"white"},"scene")).toEqual({effect:"scene"});
+   expect(sceneModeCommand({work_mode:"scene"},"white")).toBeUndefined();
+ });
+ it("does not confuse an old effect or music with actual scene mode",()=>{
+   expect(sceneModeCommand({effect:"old",work_mode:"music"})).toEqual({effect:"scene"});
+   expect(sceneModeCommand({effect:"old"},"white")).toEqual({effect:"scene"});
+ });
+ it("toggles only known available power states",()=>{
+   expect(powerAction("on")).toBe("turn_off");
+   expect(powerAction("off")).toBe("turn_on");
+   for(const s of ["unknown","unavailable",undefined])expect(powerAction(s)).toBeUndefined();
+ });
 });

@@ -1,5 +1,5 @@
 import {LitElement,html,css,nothing} from "lit";
-import {previewPlan,paletteBackground,flowingBackground,isDynamic,type PreviewPlan} from "./scene-preview";
+import {previewPlan,paletteBackground,flowingBackground,isDynamic,isFlag,type PreviewPlan} from "./scene-preview";
 import type {Scene} from "./api";
 import {strings} from "./localize";
 import {sourceLabel} from "./scene-label";
@@ -65,6 +65,8 @@ class LedvanceSceneTile extends LitElement{
  button.active{border-color:var(--primary-color);outline:2px solid var(--primary-color);outline-offset:-2px}
  button:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
  .preview{position:relative;display:block;margin:5px 5px 0;border-radius:8px;overflow:hidden;border:1px solid var(--divider-color)}
+ .flag-palette{position:absolute;inset:0;display:flex;gap:0;overflow:hidden}
+ .flag-palette>span{flex:1 1 0;min-width:0}
  .animation{position:absolute;top:0;bottom:0;left:0;width:200%;pointer-events:none}
  .animation[hidden]{display:none}
  .check{position:absolute;top:5px;right:5px;border-radius:50%;background:var(--card-background-color);color:var(--primary-color);padding:3px;--mdc-icon-size:16px}
@@ -76,9 +78,10 @@ class LedvanceSceneTile extends LitElement{
  render(){
    const s=this.scene,t=strings(this.language),p=this.plan;
    if(!s)return nothing;
-   const palette=paletteBackground(p?.colors??[]);
+   const flag=isFlag(s)&&!!p;
+   const palette=flag?"var(--secondary-background-color)":paletteBackground(p?.colors??[]);
    return html`<button class=${this.active?"active":""} aria-pressed=${this.active} aria-label=${(this.label??s.name)+" — "+sourceLabel(s,this.language)+(this.active?" – "+t.activeScene:"")} ?disabled=${this.disabled||!s.valid||!s.effect} @click=${()=>this.dispatchEvent(new CustomEvent("scene-select",{detail:{id:s.id},bubbles:true,composed:true}))}>
-   <span class="preview" style=${"background:"+palette} aria-hidden="true"><span class="animation" ?hidden=${!p?.animated} style=${"background:"+flowingBackground(p?.colors??[])}></span>${this.active?html`<ha-icon class="check" icon="mdi:check"></ha-icon>`:nothing}</span>
+   <span class="preview" style=${"background:"+palette} aria-hidden="true">${flag?html`<span class="flag-palette">${p!.colors.map(c=>html`<span style=${"background-color:"+c}></span>`)}</span>`:p?.animated?html`<span class="animation" style=${"background:"+flowingBackground(p.colors)}></span>`:nothing}${this.active?html`<ha-icon class="check" icon="mdi:check"></ha-icon>`:nothing}</span>
    <span class="body"><span class="name">${this.label??s.name}</span><span class="meta">${s.source==="user"?html`<ha-icon icon="mdi:account"></ha-icon>`:nothing}<span>${sourceLabel(s,this.language)} · ${!s.valid?t.invalidScene:isDynamic(s)?t.dynamicFilter:t.staticFilter}</span></span></span>
    </button>`;
  }

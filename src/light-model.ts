@@ -66,3 +66,15 @@ export function lampColour(a:Attributes,mode:LightMode,on:boolean):string|undefi
 export function networkLabel(mode?:string):string {
   return mode==="lan_only"?"LAN-only":mode==="cloud_only"?"Cloud-only":mode==="hybrid"?"Hybrid":"—";
 }
+
+
+/** Explicit scene activation preserves stored DP25; music is not scene mode.
+ * A reported scene mode is a no-op, even when the light is off.
+ */
+export function sceneModeCommand(a:Attributes,workMode?:string|null):Record<string,unknown>|undefined {
+  const reported=typeof a.work_mode==="string"?a.work_mode:workMode;
+  return reported==="scene"?undefined:{effect:"scene"};
+}
+export function powerAction(state?:string):"turn_on"|"turn_off"|undefined {
+  return state==="on"?"turn_off":state==="off"?"turn_on":undefined;
+}

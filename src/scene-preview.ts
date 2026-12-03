@@ -1,14 +1,14 @@
 import type {Scene,SceneBlock} from "./api";
 import {hsColor,whitePreview,clamp} from "./light-model";
 
-export type SceneFilter="all"|"static"|"dynamic"|"user"|"mood"|"flag";
+export type SceneFilter="all"|"static"|"dynamic"|"user"|"tuya"|"mood"|"flag";
 export type PreviewPlan={colors:string[];duration:number;animated:boolean};
-export const FILTERS:SceneFilter[]=["all","static","dynamic","user","mood","flag"];
+export const FILTERS:SceneFilter[]=["all","static","dynamic","user","tuya","mood","flag"];
 export function isDynamic(scene:Scene){return Array.isArray(scene.blocks)&&scene.blocks.some(b=>b.transition===1||b.transition===2);}
 export function isFlag(scene:Scene){return scene.source==="builtin"&&scene.category==="flag";}
 export function isMood(scene:Scene){return scene.source==="builtin"&&scene.category==="mood";}
 export function filterScenes(scenes:Scene[],filter:SceneFilter):Scene[]{
-  return scenes.filter(s=>filter==="all"||(filter==="user"?s.source==="user":filter==="flag"?isFlag(s):filter==="mood"?isMood(s):filter==="dynamic"?isDynamic(s):!isDynamic(s)));
+  return scenes.filter(s=>filter==="all"||(filter==="user"?s.source==="user":filter==="tuya"?s.source==="tuya":filter==="flag"?isFlag(s):filter==="mood"?isMood(s):filter==="dynamic"?isDynamic(s):!isDynamic(s)));
 }
 function validBlock(b:SceneBlock):boolean{
   return !!b&&[b.hue,b.saturation,b.value,b.white_brightness,b.white_temperature,b.timing_a,b.timing_b,b.transition].every(Number.isFinite)

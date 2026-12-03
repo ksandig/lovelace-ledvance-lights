@@ -47,7 +47,7 @@ class LedvanceSceneGrid extends LitElement{
  render(){
    const t=strings(this.language),filtered=filterScenes(this.scenes,this.filter);
    const actions=managementActions(this.scenes.find(s=>s.id===this.selected));
-   const names={all:t.allFilter,static:t.staticFilter,dynamic:t.dynamicFilter,user:t.userFilter,mood:t.moodFilter,flag:t.flagFilter};
+   const names={all:t.allFilter,static:t.staticFilter,dynamic:t.dynamicFilter,user:t.userFilter,tuya:t.tuyaSource,mood:t.moodFilter,flag:t.flagFilter};
    return html`<div class="toolbar"><span>${t.scenes}: ${filtered.length}/${this.scenes.length}</span><div class="toolbar-actions">${this.manage?html`<button class="icon-button" title=${t.manageScenes} aria-label=${t.manageScenes} @click=${()=>this.openManager()}><ha-icon icon="mdi:cog"></ha-icon></button>`:nothing}<button class="motion" aria-pressed=${!this.motion} aria-label=${this.motion?t.pausePreview:t.resumePreview} title=${this.motion?t.pausePreview:t.resumePreview} @click=${()=>this.motion=!this.motion}><ha-icon icon=${this.motion?"mdi:pause":"mdi:play"}></ha-icon></button></div></div>
    <div class="filters" role="group" aria-label=${t.filterScenes}>${FILTERS.map(f=>html`<button aria-pressed=${this.filter===f} @click=${()=>this.filter=f}>${names[f]} (${filterScenes(this.scenes,f).length})</button>`)}</div>
    ${filtered.length?html`<div class="grid">${repeat(filtered,s=>s.id,s=>html`<ledvance-scene-tile .scene=${s} .label=${sceneLabel(s,this.scenes)} .active=${!!s.effect&&s.effect===this.activeEffect} .disabled=${this.disabled} .language=${this.language} .motion=${this.motion}></ledvance-scene-tile>`)}</div>`:html`<p>${t.empty}</p>`}
