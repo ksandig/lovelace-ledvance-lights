@@ -42,4 +42,4 @@ Controls are disabled when required API data, permissions or device availability
 
 See [compatibility](compatibility.md).
 
-See the [screenshot gallery](images/README.md) for the inspected white, colour, library, flag and dark-theme views (original binary upload pending). The example library contains 203 scenes in LAN-only mode; the count depends on device and user library.
+See the [screenshot gallery](images/README.md) for the inspected white, colour, library, flag and dark-theme views (all eight original PNG assets uploaded and verified). The example library contains 203 scenes in LAN-only mode; the count depends on device and user library.
