@@ -1,0 +1,65 @@
+# Installation, updates, migration and recovery
+
+This guide describes the planned first release 0.1.0. No frontend release has been published. The HACS procedure is prepared, not yet validated end to end; manual candidate installation is available for controlled testing. Practical migration and rollback acceptance remains E2c.8e.
+
+## Prerequisites and backup
+
+Install and configure [hass-ledvance](https://github.com/ksandig/hass-ledvance) first. Use a compatible accessible light and scene API v1; the planned backend 0.5.0 is recommended for the full feature set. See [compatibility](compatibility.md).
+
+Before updates or migration, make a recoverable HA backup including dashboards, resources, custom components and backend storage. Retain the old JavaScript file, exact resource URL/type, dashboard card YAML and previous backend/card versions or build revisions. Keep copies outside the HA host. The card does not store user scenes independently; they reside in the backend. See the [backend installation guide](https://github.com/ksandig/hass-ledvance/blob/feature/e2c-oem-catalog/docs/installation.md).
+
+## HACS installation (after publication)
+
+1. Open HACS → Custom repositories. Add https://github.com/ksandig/lovelace-ledvance-lights as Dashboard (plugin).
+2. Download the chosen published version. The installed asset must be lovelace-ledvance-lights.js.
+3. Check dashboard resources (Settings → Dashboards → Resources; enable advanced mode if necessary). HACS may register the resource automatically. Use exactly one JavaScript module registration for this card: /hacsfiles/lovelace-ledvance-lights/lovelace-ledvance-lights.js. Do not add a duplicate if one exists. For YAML-managed resources, update the corresponding YAML configuration instead of creating a second registration.
+4. Reload the frontend, then add the card through the visual editor or YAML:
+
+```yaml
+type: custom:ledvance-lights-card
+entity: light.your_light
+name: LEDVANCE
+```
+
+See [card configuration](card-configuration.md). Check the registered build in the browser developer console and perform the verification below. Do not interpret a GitHub Actions artifact as a published HACS release.
+
+## Manual installation / candidate test
+
+Download the approved frontend-release-candidate artifact from its GitHub Actions run. Extract the outer ZIP to a staging directory. Verify source-revision.txt against the approved commit and SHA256SUMS against the JavaScript file (on Linux, run sha256sum -c SHA256SUMS in the extracted directory). The checksum proves integrity against the expected value, not trust in an unknown publisher.
+
+Copy only lovelace-ledvance-lights.js to /config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js (create the directories if needed; adapt /config to your installation). Register /local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js as a JavaScript module, exactly once. Do not register /hacsfiles and /local variants simultaneously. Do not manually overwrite a HACS-managed file except as part of a deliberate, backed-up test migration. A new www directory may require an HA restart before it is served. Reload the browser and verify the build. Do not copy TypeScript sources or the ZIP itself as a resource.
+
+## Regular update
+
+Back up and read the target changelogs. Check backend compatibility and update the backend first if required. For a managed installation, use HACS to download the selected published card update. For a manual installation, replace the JS with the verified target bundle after retaining the previous file. Keep the existing resource registration and card type. Reload the browser/app; if cached, use a hard reload or clear the relevant site cache. Verify the build revision rather than assuming a changed version number identifies a new build.
+
+## Migration from the development prototype
+
+The previous manual path was /config/www/lovelace-ledvance-lights.js, registered as /local/lovelace-ledvance-lights.js (possibly with a cache-busting query string).
+
+1. Back up the old JS and resource registration, and record the current dashboard YAML. Close any unsaved scene drafts.
+2. Stage the new bundle in the community directory, either manually for candidate testing or through HACS after publication. If HACS registers a new resource automatically, inspect the resources before reloading the dashboard.
+3. Remove or replace the old resource registration so only one LEDVANCE card module remains. Use /local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js for a manual installation, or the /hacsfiles URL for managed installation. Retain the old file as an unregistered rollback copy until verification succeeds.
+4. Fully reload the browser/app to discard old custom-element registrations. Verify the expected build in the console.
+5. Keep existing card YAML and entity IDs unchanged. Perform the checks below. Only after successful verification remove the obsolete unregistered file, keeping an external backup.
+
+Do not attempt to load old and new builds in the same page. Both register the same custom-element name. Avoid duplicate resources across UI and YAML configuration. Do not delete the backend config entry or scenes to migrate a frontend resource.
+
+## Verification after installation or update
+
+- Exactly one matching module resource and expected console build revision; no new relevant browser errors.
+- Existing dashboard cards and entity assignments unchanged.
+- Light state, power, white and colour controls work where supported; verify actual device response using safe test commands.
+- Scene list and appropriate OEM/Tuya/user filters available; read-only users cannot write.
+- Existing scenes remain available. On a disposable test scene, save without activation, then explicitly activate and remove the test scene if authorized.
+- Restore the previous light state after tests. Do not change production automations just to test the card.
+
+## Rollback
+
+Restore the previous compatible bundle and resource registration (use HACS to select a previous published version if available, otherwise restore the saved manual bundle). Remove any replacement registration before reloading. Fully reload the browser/app and verify the previous build and dashboard configuration. If the backend was also changed, follow its separate rollback guide and check compatibility. Restoring only the card does not undo scene changes already saved in the backend. Restore HA backups through supported HA procedures only if necessary; backup restoration can revert unrelated subsequent changes.
+
+## Uninstall
+
+Back up if you may reinstall. Remove card instances from dashboards or retain their YAML externally. Remove the corresponding resource registration (UI or YAML), then remove the HACS download/repository as appropriate, or delete the manually installed JS. Check whether HACS already removed the resource before removing it yourself. Reload the frontend. Removing the card does not delete backend scenes, entities, credentials or integration configuration. Uninstall the backend separately only if intended.
+
+See [troubleshooting](troubleshooting.md).
