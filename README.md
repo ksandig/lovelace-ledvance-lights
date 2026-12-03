@@ -7,7 +7,7 @@
 
 A Home Assistant custom dashboard card for compatible lights provided by [hass-ledvance](https://github.com/ksandig/hass-ledvance). Control lights, browse native scenes and create your own effects without a separate device connection.
 
-> **Development branch:** This documentation describes the planned first release 0.1.0. No frontend release has been published yet. Manual candidate migration and rollback passed; HACS installation and official HACS validation remains pending; HA 2026.12.0 upgrade acceptance passed.
+> This documentation describes version 0.1.0. See [GitHub Releases](https://github.com/ksandig/lovelace-ledvance-lights/releases) for available versions. Manual candidate migration, rollback and HA 2026.12.0 upgrade acceptance passed; official HACS validation and managed installation are separate post-publication checks.
 
 ## Features
 
@@ -22,20 +22,20 @@ A Home Assistant custom dashboard card for compatible lights provided by [hass-l
 
 ## Requirements
 
-Use the companion integration with scene API v1 and a compatible accessible light. The planned backend 0.5.0 is recommended for the full feature set and requires Home Assistant 2025.8.0 or later. Legacy API-v1 compatibility is intended for 0.4.1/0.4.2, but older installed releases have not been independently live-tested. OEM scenes require the new backend and supported device profile.
+Use the companion integration with scene API v1 and a compatible accessible light. Backend 0.5.0 is recommended for the full feature set and requires Home Assistant 2025.8.0 or later. Legacy API-v1 compatibility is intended for 0.4.1/0.4.2, but older installed releases have not been independently live-tested. OEM scenes require the new backend and supported device profile.
 
 See [compatibility and limitations](docs/compatibility.md).
 
 ## Installation
 
-The following HACS procedure is prepared for the first published release; it cannot yet be used to download this unreleased card.
+The HACS procedure requires a published release containing `lovelace-ledvance-lights.js`.
 
 1. Install and configure [hass-ledvance](https://github.com/ksandig/hass-ledvance) first.
 2. In HACS, open Custom repositories and add `https://github.com/ksandig/lovelace-ledvance-lights` as a **Dashboard** (plugin) repository.
 3. Install a published version and verify that the JavaScript module resource is registered once: `/hacsfiles/lovelace-ledvance-lights/lovelace-ledvance-lights.js`.
 4. Reload the browser and add the card to a dashboard.
 
-For manual testing, use the verified JavaScript from a candidate artifact, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Manual migration from Prototype 017 and rollback/reinstallation passed on the reference installation. See [practical acceptance](docs/e2c8e-practical-acceptance.md).
+For manual installation, use the JavaScript from the selected compatible GitHub Release, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Manual migration from Prototype 017 and rollback/reinstallation passed on the reference installation. See [practical acceptance](docs/e2c8e-practical-acceptance.md).
 
 ## Add a card
 
@@ -69,7 +69,7 @@ See [scene editor](docs/scene-editor.md).
 - [Roadmap](ROADMAP.md)
 - [Packaging acceptance](docs/e2c8c-packaging-acceptance.md)
 
-See the [screenshot gallery](docs/images/README.md) for the eight inspected original captures (all eight PNGs uploaded and Git blob IDs verified), the [practical acceptance report](docs/e2c8e-practical-acceptance.md) and [HA upgrade preparation](docs/e2c8e-ha-upgrade.md).
+See the [screenshot gallery](docs/images/README.md) for the eight inspected original captures (all eight PNGs uploaded and Git blob IDs verified), the [practical acceptance report](docs/e2c8e-practical-acceptance.md) and [HA upgrade acceptance](docs/e2c8e-ha-upgrade.md) and [final candidate acceptance](docs/e2c8e-final-candidate-acceptance.md).
 
 ## Development
 
