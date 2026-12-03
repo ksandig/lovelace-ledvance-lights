@@ -62,7 +62,7 @@ class LedvanceSceneTile extends LitElement{
  button:disabled{opacity:.55;cursor:default}
  button.active{border-color:var(--primary-color);outline:2px solid var(--primary-color);outline-offset:-2px}
  button:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
- .preview{position:relative;display:block;margin:5px 5px 0;border-radius:8px;overflow:hidden;border:1px solid var(--divider-color)}
+ .preview{position:relative;display:block;margin:5px 5px 0;border-radius:8px;overflow:hidden;border:1px solid var(--divider-color);background-clip:padding-box}
  .flag-palette{position:absolute;inset:0;display:flex;gap:0;overflow:hidden}
  .flag-palette>span{flex:1 1 0;min-width:0}
  .preview.animated{background-size:200% 100%;background-repeat:no-repeat;background-position:0% 50%}

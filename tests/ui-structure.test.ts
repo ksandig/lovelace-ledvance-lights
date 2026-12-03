@@ -36,3 +36,9 @@ describe("F11 single-layer animated previews",()=>{
    expect(tile).toContain('this.animation.play()');
  });
 });
+
+describe("F11a preview border clipping",()=>{
+ it("clips all preview backgrounds inside the border",()=>{
+   expect(tile).toMatch(/\.preview\{[^}]*background-clip:padding-box[^}]*\}/);
+ });
+});
