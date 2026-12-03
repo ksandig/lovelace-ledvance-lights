@@ -1,6 +1,6 @@
 # Frontend development
 
-This guide targets the planned first release 0.1.0. The package version identifies development builds as well; no release has been published. Work on a feature branch and obtain separate approval before merging, tagging or publishing.
+This guide targets version 0.1.0. The package version identifies development builds as well; consult GitHub Releases for publication status. Work on a feature branch and obtain separate approval before merging, tagging or publishing.
 
 ## Architecture
 
@@ -73,7 +73,7 @@ Use the candidate workflow for the approved source revision. Manual dispatch is 
 
 Download the artifact from its Actions run. Check the revision against the approved commit and independently run sha256sum -c SHA256SUMS from the extracted directory. Verify the embedded build identity. The outer GitHub artifact ZIP is not the installed file; reproducibility refers to the JS payload, not ZIP metadata or every future runner image. Artifacts expire. Do not commit generated JS or publish a release as part of this workflow.
 
-The official HACS check currently fails because no matching published JS asset exists and no generated JS is tracked in root/dist. This remains a real release gate, not a check to disable. See [packaging acceptance](e2c8c-packaging-acceptance.md) and [reproducible build evidence](e2c8b-reproducible-build.md).
+Before first publication the official HACS check failed because no matching published JS asset existed and no generated JS was tracked in root/dist. Recheck after publication; do not disable this gate. See [packaging acceptance](e2c8c-packaging-acceptance.md) and [reproducible build evidence](e2c8b-reproducible-build.md).
 
 ## Practical testing and contribution
 
