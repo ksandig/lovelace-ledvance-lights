@@ -30,7 +30,7 @@ The following HACS procedure is prepared for the first published release; it can
 3. Install a published version and verify that the JavaScript module resource is registered once: `/hacsfiles/lovelace-ledvance-lights/lovelace-ledvance-lights.js`.
 4. Reload the browser and add the card to a dashboard.
 
-For manual testing, use the verified JavaScript from a candidate artifact, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; detailed migration instructions and practical acceptance are pending.
+For manual testing, use the verified JavaScript from a candidate artifact, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Practical acceptance remains pending.
 
 ## Add a card
 
@@ -54,6 +54,8 @@ See [scene editor](docs/scene-editor.md).
 
 ## Documentation
 
+- [Installation, updates, migration and recovery](docs/installation.md)
+- [Troubleshooting](docs/troubleshooting.md)
 - [Card configuration and operation](docs/card-configuration.md)
 - [Scene editor](docs/scene-editor.md)
 - [Compatibility and limitations](docs/compatibility.md)
