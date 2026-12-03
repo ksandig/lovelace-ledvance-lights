@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import {describe,it,expect} from "vitest";
 import tile from "../src/scene-tile.ts?raw";
 import card from "../src/ledvance-card.ts?raw";
