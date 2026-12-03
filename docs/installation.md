@@ -6,7 +6,7 @@ This guide describes the planned first release 0.1.0. No frontend release has be
 
 Install and configure [hass-ledvance](https://github.com/ksandig/hass-ledvance) first. Use a compatible accessible light and scene API v1; the planned backend 0.5.0 is recommended for the full feature set. See [compatibility](compatibility.md).
 
-Before updates or migration, make a recoverable HA backup including dashboards, resources, custom components and backend storage. Retain the old JavaScript file, exact resource URL/type, dashboard card YAML and previous backend/card versions or build revisions. Keep copies outside the HA host. The card does not store user scenes independently; they reside in the backend. See the [backend installation guide](https://github.com/ksandig/hass-ledvance/blob/feature/e2c-oem-catalog/docs/installation.md).
+Before updates or migration, make a recoverable HA backup including dashboards, resources, custom components and backend storage. Retain the old JavaScript file, exact resource URL/type, dashboard card YAML and previous backend/card versions or build revisions. Keep copies outside the HA host. The card does not store user scenes independently; they reside in the backend. See the [backend installation guide](https://github.com/ksandig/hass-ledvance/blob/faca748a8fb47f5baa20d67a087533b979993627/docs/installation.md).
 
 ## HACS installation (after publication)
 
