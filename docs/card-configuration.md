@@ -1,6 +1,6 @@
 # Card configuration and operation
 
-After installing the JavaScript module, edit a dashboard, add Lovelace LEDVANCE Lights using the card picker, and select a compatible accessible light. The visual configuration editor offers a light selector, optional display name and Refresh button for device discovery.
+After installing the JavaScript module, edit a dashboard, add LEDVANCE Lights using the card picker, and select a compatible accessible light. The visual configuration editor offers a light selector, optional display name and Refresh button for device discovery.
 
 Alternatively, configure YAML:
 
