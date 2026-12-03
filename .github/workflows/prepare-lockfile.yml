@@ -1,0 +1,30 @@
+name: E2c.8b Prepare lockfile
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/prepare-lockfile.yml'
+      - 'package.json'
+permissions:
+  contents: read
+jobs:
+  lockfile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+      - run: |
+          node --version
+          npm --version
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          sha256sum package-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2c8b-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 7
