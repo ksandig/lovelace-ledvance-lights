@@ -37,3 +37,5 @@ Backend 0.4.1 released and HACS installation accepted (7/7); E2c.3 consumes inde
 - Prototype 016d / F12: shared Basic/Advanced editor colour helper returns black for V=0 without active white channel; nonzero RGB chromaticity and active white temperature preview unchanged. No draft, codec, transport, tile or backend changes. Three focused regression tests added, old zero-brightness expectation updated. CI and focused visual acceptance pending. No merge or release.
 
 - Prototype 016d CI #29 passed; F12 included in 017 focused live acceptance. Prototype 017: individual HSV sliders per collapsible Basic colour block, global speed and transition only; preserve untouched exact DP25 fields, transient preview/commit and mixed timing confirmation. Advanced unchanged; no black special switch. CI and focused live acceptance pending. No merge or release.
+
+- Prototype 017 and F12 accepted: 52/52 live checks, zero failures/open/deferred; CI #30 119/119 in 11 files. See docs/acceptance-017.md. E2c.7 started with focused QA plan in docs/qa-e2c7.md; previous checks retained. No merge or release.
