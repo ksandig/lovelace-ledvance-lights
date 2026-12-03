@@ -25,11 +25,18 @@ function licenseBanner(): string {
     if (!path || metadata.dev) continue;
     const directory = new URL("./" + path + "/", import.meta.url);
     const files = readdirSync(directory).filter(name => /^licen[cs]e(?:\..+)?$/i.test(name)).sort();
-    if (!files.length) throw new Error("Missing dependency license: " + path);
     notices.push(path + "@" + metadata.version);
+    if (!files.length) {
+      // npm omits this monorepo license; use the upstream license at the exact package tag.
+      if (path !== "node_modules/@lit-labs/ssr-dom-shim" || metadata.version !== "1.6.0") {
+        throw new Error("Missing dependency license: " + path);
+      }
+      notices.push(readFileSync(new URL("./licenses/lit-ssr-dom-shim-1.6.0.txt", import.meta.url), "utf8").trim());
+      continue;
+    }
     for (const file of files) notices.push(readFileSync(new URL(file, directory), "utf8").trim());
   }
-  return "/*! @license\\n" + notices.join("\\n\\n").replace(/\*\//g, "* /") + "\\n*/\\n";
+  return "/*! @license\n" + notices.join("\n\n").replace(/\*\//g, "* /") + "\n*/\n";
 }
 
 export default defineConfig({
