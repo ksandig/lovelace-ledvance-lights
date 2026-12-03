@@ -2,6 +2,7 @@
 import {describe,it,expect} from "vitest";
 import tile from "../src/scene-tile.ts?raw";
 import card from "../src/ledvance-card.ts?raw";
+import basic from "../src/scene-editor.ts?raw";
 
 // Source-level guardrails for Lit template branches; not a browser rendering test.
 describe("F07/F09 template guardrails",()=>{
@@ -40,5 +41,14 @@ describe("F11 single-layer animated previews",()=>{
 describe("F11a preview border clipping",()=>{
  it("clips all preview backgrounds inside the border",()=>{
    expect(tile).toMatch(/\.preview\{[^}]*background-clip:padding-box[^}]*\}/);
+ });
+});
+
+describe("017 Basic per-colour controls",()=>{
+ it("renders indexed HSV sliders only inside collapsible colour blocks",()=>{
+  expect(basic).toContain('aria-expanded=\${this.expanded===i}');
+  for(const field of ["hue","saturation","value"])expect(basic).toContain('{field:"'+field+'",index:i}');
+  expect(basic).not.toContain('{field:"saturation"},1000');expect(basic).not.toContain('{field:"value"},1000');
+  expect(basic).toContain('{field:"timing_a"},100,1');
  });
 });

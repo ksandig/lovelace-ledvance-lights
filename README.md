@@ -43,3 +43,7 @@ Requires the B03a backend or later for OEM catalog support (planned release 0.5.
 ## Prototype 016 refinements
 
 Seven independent filters include Tuya. Flag previews render dedicated equal-width adjacent colour segments, with no animation layer. The header lamp icon is the sole power button (keyboard accessible, disabled when control unavailable or pending). Scene mode selection activates the native HA effect `scene` without payload or brightness overrides, except when the device already reports scene mode; in that case it only opens the library, including while off. Music is distinct from actual scene mode. Device restoration of stored DP25 is subject to live acceptance. No backend changes.
+
+## Prototype 017 Basic editor
+
+Each expandable colour block has individual hue, saturation and brightness sliders, including fully dark blocks. Only speed (both timing bytes) and transition are global, with mixed-value confirmation. Existing precise values and hidden white channels remain unchanged unless explicitly edited; Advanced remains available for full DP25 access. F12 black rendering is shared by both editors.
