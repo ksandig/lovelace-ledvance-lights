@@ -22,6 +22,6 @@ Record the card build revision from the browser console, backend and HA versions
 | Preview animation stopped | Check pause control, visibility and OS reduced-motion preference. |
 | Clipboard unavailable | Select the read-only DP25 payload and copy manually. |
 
-Test the same light with native HA controls to distinguish card problems from backend/device issues. See [backend troubleshooting](https://github.com/ksandig/hass-ledvance/blob/feature/e2c-oem-catalog/docs/troubleshooting.md).
+Test the same light with native HA controls to distinguish card problems from backend/device issues. See [backend troubleshooting](https://github.com/ksandig/hass-ledvance/blob/faca748a8fb47f5baa20d67a087533b979993627/docs/troubleshooting.md).
 
 Report reproducible issues via [GitHub](https://github.com/ksandig/lovelace-ledvance-lights/issues) with versions/build revision, expected and actual behavior, mode, relevant redacted browser errors and screenshots if useful. Never post credentials, tokens, local keys, private device identifiers or complete HA configuration/storage. Review screenshots and console output before sharing. If an update caused the problem, follow [rollback](installation.md#rollback).
