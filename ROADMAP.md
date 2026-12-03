@@ -18,6 +18,7 @@
 - E2c.5d (proposed identifier): LEDVANCE OEM mood catalog, separate from generic Tuya and user scenes. App inventory: four static and 38 dynamic entries, including duplicate German name Meereswelle. Full independent source/readback reconciliation pending.
 - Catalog work order: verify research evidence and redistribution permissions; agree backend catalog/API and capability selection; implement backend with tests; then frontend category/filter/preview and copy workflows; cross-mode acceptance. No automatic import into user storage.
 - E2c.7: completed and accepted 2026-12-03; focused QA 97/97 practical checks plus real HA authorization tests. See [final acceptance](docs/acceptance-e2c7.md).
+- F13: implemented on the feature branches after E2c.7. The editors allow up to eight manually added blocks. The count warning appears only when importing a DP25 payload with nine or more blocks. See the [F13 report](docs/f13-colour-block-warning.md).
 - E2c.8: next, not started; reproducible build, HACS packaging, real HA acceptance and explicit release approval.
 
 Backend 0.4.1 released and HACS installation accepted (7/7); E2c.3 consumes independent stored light attributes. Backend 0.4.2 fixes duplicate-payload identity. Keep backend unchanged for remaining editor acceptance; catalog extensions require separate approved backend work; use native HA light services and hass_ledvance scene services. No credentials in the card. Do not copy private device identifiers or logs into the repository.

@@ -1,5 +1,5 @@
 import type {SceneBlock,SceneDescription} from "./api";
-import type {SceneDraft} from "./scene-draft";
+import {MAX_BASIC_BLOCKS,type SceneDraft} from "./scene-draft";
 const byteFields=["timing_a","timing_b","transition"] as const;
 const wordFields=["hue","saturation","value","white_brightness","white_temperature"] as const;
 export function normalizePayload(raw:string):string{
@@ -33,4 +33,18 @@ export function importedDraft(d:SceneDraft,result:SceneDescription):SceneDraft{
  verifyDescription(result.payload,result);
  if(!result.valid)throw Error("Invalid scene cannot be imported into editor");
  return {...d,header:result.header,blocks:result.blocks.map(b=>({...b}))};
+}
+
+export function withoutLegacyBlockCountWarning(issues:SceneDescription["issues"]):SceneDescription["issues"]{
+ return issues.filter(issue=>!(issue.warning&&issue.field==="blocks"&&issue.block_index===null
+  &&issue.message==="more than six blocks not yet verified on Neonflex"));
+}
+
+export function checkedPayload(raw:string,result:SceneDescription,importBlockWarning?:string):SceneDescription{
+ verifyDescription(raw,result);
+ const issues=withoutLegacyBlockCountWarning(result.issues);
+ if(importBlockWarning!==undefined&&result.blocks.length>MAX_BASIC_BLOCKS){
+  issues.push({field:"blocks",message:importBlockWarning,block_index:null,warning:true});
+ }
+ return {...result,issues};
 }

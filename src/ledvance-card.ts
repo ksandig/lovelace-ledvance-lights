@@ -9,6 +9,7 @@ import type {EditorRequest} from "./advanced-model";
 import {newDraft,samePayload,sceneConflict,type SceneDraft} from "./scene-draft";
 import {modeOf,capabilities,restoreMode,sceneModeCommand,powerAction,lampColour,networkLabel,type LightMode} from "./light-model";
 import { strings } from "./localize";
+import { withoutLegacyBlockCountWarning } from "./payload-model";
 
 class LedvanceLightsCard extends LitElement {
   static properties = { hass: {attribute:false}, config: {state:true}, device:{state:true}, library:{state:true}, error:{state:true}, busy:{state:true}, sending:{state:true}, commandError:{state:true}, tab:{state:true},draft:{state:true},saving:{state:true},editorError:{state:true},advanced:{state:true} };
@@ -66,7 +67,8 @@ class LedvanceLightsCard extends LitElement {
       if(!edit||!samePayload(d)){
         const encoded=await encodeScene(h,d.header,d.blocks);
         if(!encoded.valid)throw Error(encoded.issues.filter(i=>!i.warning).map(i=>i.message).join("; ")||strings(h.language).invalidScene);
-        if(encoded.issues.some(i=>i.warning)&&!window.confirm(encoded.issues.filter(i=>i.warning).map(i=>i.message).join("\n")))return;
+        const warnings=withoutLegacyBlockCountWarning(encoded.issues).filter(i=>i.warning);
+        if(warnings.length&&!window.confirm(warnings.map(i=>i.message).join("\n")))return;
         payload=encoded.payload;
       }
       if(g!==this.configGeneration||!this.isConnected||!canManage(this.device,this.library))return;

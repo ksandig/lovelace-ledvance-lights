@@ -98,7 +98,6 @@ class LedvanceAdvancedSceneEditor extends LitElement{
  <div class="white-detail" ?hidden=${!this.whiteOpen.has(i)}>${this.blockField(t.whiteBrightness,"white_brightness",b,i)}${this.blockField(t.whiteTemperature,"white_temperature",b,i)}</div>
  </div></div>`)}
  <button ?disabled=${d.blocks.length>=MAX_BASIC_BLOCKS||!!this.invalid.size} @click=${()=>this.restructure(addBlock(d),new Set([...this.expanded,d.blocks.length]))}>+ ${t.addBlock}</button>
- ${d.blocks.length>=MAX_BASIC_BLOCKS?html`<small>${t.blockLimit}</small>`:nothing}
  <ledvance-payload-panel .draft=${d} .display=${display} .hass=${this.hass} .language=${this.language} .disabled=${this.disabled||this.pending} .uncommitted=${!!this.invalid.size||!!this.gesture} @payload-import=${(e:CustomEvent<SceneDraft>)=>{if(this.disabled||this.pending||this.invalid.size||this.gesture)return;this.expanded=new Set([0]);this.whiteOpen=new Set();this.change(e.detail);}}></ledvance-payload-panel>
  </fieldset><div class="foot">${this.actions()}</div>
  ${this.invalid.size?html`<p class="error" role="status">${t.invalidNumber}</p>`:nothing}

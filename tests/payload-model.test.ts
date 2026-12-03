@@ -1,7 +1,7 @@
 import {describe,it,expect} from "vitest";
-import {encodeWire,decodeWire,normalizePayload,verifyDescription,importedDraft} from "../src/payload-model";
+import {encodeWire,decodeWire,normalizePayload,verifyDescription,importedDraft,checkedPayload,withoutLegacyBlockCountWarning} from "../src/payload-model";
 import {decodeScene,type Hass,type SceneDescription} from "../src/api";
-import {newDraft,newBlock} from "../src/scene-draft";
+import {addBlock,newDraft,newBlock} from "../src/scene-draft";
 const reference="04324602007803e8015e000000004b3c01012c0320022600000000235a0200f003b6032000000000";
 const flags="ff4b4b01000000000000000000004b4b01016803e803e8000000004b4b01003003e803e800000000";
 const forest="074b4b02007802f80226000000004b4b02003303e803e8000000004b4b02007803e8018600000000";
@@ -22,4 +22,41 @@ describe("backend validation contract",()=>{
  it("preserves draft identity, name and deep block independence",()=>{const d={...newDraft(),name:"keep"},result=desc(reference),n=importedDraft(d,result);expect(n.name).toBe(d.name);expect(n.copy).toBe(d.copy);expect(n.original).toBe(d.original);expect(n.blocks[0]).not.toBe(result.blocks[0]);expect(encodeWire(n)).toBe(reference);expect(d.blocks.length).toBe(2);});
  it("retains warnings but refuses authoring errors",()=>{const d=desc(reference),issue={field:"timing_b",message:"warning",block_index:0,warning:true};expect(encodeWire(importedDraft(newDraft(),{...d,issues:[issue]}))).toBe(reference);expect(()=>importedDraft(newDraft(),{...d,valid:false,issues:[{...issue,warning:false}]})).toThrow();});
  it("calls existing read-only decode API with exact payload and checks version",async()=>{const calls:unknown[]=[];const h={states:{},callWS:async<T>(msg:Record<string,unknown>)=>{calls.push(msg);return {...desc(reference),version:1} as T;}} satisfies Hass;expect((await decodeScene(h,reference)).payload).toBe(reference);expect(calls).toEqual([{type:"hass_ledvance/scenes/decode",payload:reference}]);await expect(decodeScene({...h,callWS:async<T>()=>({version:2} as T)},reference)).rejects.toThrow();});
+});
+
+describe("F13 DP25 block count",()=>{
+ const importWarning="More than eight colour blocks";
+ const legacyWarning={field:"blocks",message:"more than six blocks not yet verified on Neonflex",block_index:null,warning:true};
+ const timingWarning={field:"timing_b",message:"outside observed editor range 1..100",block_index:0,warning:true};
+
+ it.each([6,7,8,9])("warns about %i blocks only during import if over eight",count=>{
+  const blocks=Array.from({length:count},(_,i)=>({...newBlock(),hue:i*30,timing_b:90-i,white_brightness:i*10}));
+  const payload=encodeWire({header:253,blocks});
+  const result=desc(payload);
+  const expected=count>8?[{field:"blocks",message:importWarning,block_index:null,warning:true}]:[];
+
+  for(const issues of [[],count>6?[legacyWarning]:[]]){
+   const decoded={...result,issues};
+   const imported=checkedPayload(payload,decoded,importWarning);
+   expect(imported.issues).toEqual(expected);
+   expect(checkedPayload(payload,decoded).issues).toEqual([]);
+   expect(withoutLegacyBlockCountWarning(decoded.issues)).toEqual([]);
+
+   const draft=importedDraft(newDraft(),imported);
+   expect(draft.blocks).toEqual(blocks);
+   expect(encodeWire(draft)).toBe(payload);
+   expect(addBlock(draft).blocks).toHaveLength(count<8?count+1:count);
+  }
+ });
+
+ it("preserves other validation issues while replacing the old count warning",()=>{
+  const payload=encodeWire({header:4,blocks:Array.from({length:9},()=>({...newBlock(),timing_b:255}))});
+  const blockError={field:"blocks",message:"maximum 8 blocks",block_index:null,warning:false};
+  const result={...desc(payload),valid:false,issues:[legacyWarning,timingWarning,blockError]};
+  expect(checkedPayload(payload,result).issues).toEqual([timingWarning,blockError]);
+  expect(withoutLegacyBlockCountWarning(result.issues)).toEqual([timingWarning,blockError]);
+  const imported=checkedPayload(payload,result,importWarning);
+  expect(imported.issues.map(issue=>issue.message)).toEqual([timingWarning.message,errors.message,importWarning]);
+  expect(()=>importedDraft(newDraft(),imported)).toThrow();
+ });
 });

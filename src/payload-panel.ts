@@ -1,7 +1,7 @@
 import {LitElement,html,css,nothing} from "lit";
 import {live} from "lit/directives/live.js";
 import {decodeScene,type Hass,type SceneDescription} from "./api";
-import {encodeWire,normalizePayload,verifyDescription,importedDraft} from "./payload-model";
+import {encodeWire,normalizePayload,checkedPayload,importedDraft} from "./payload-model";
 import type {SceneDraft} from "./scene-draft";
 import {strings} from "./localize";
 
@@ -26,7 +26,7 @@ class LedvancePayloadPanel extends LitElement{
   if(kind==="current")this.checked=undefined;else this.imported=undefined;
   try{
    const payload=kind==="current"?encodeWire(base):normalizePayload(raw);
-   const result=verifyDescription(payload,await decodeScene(h,payload));
+   const result=checkedPayload(payload,await decodeScene(h,payload),kind==="import"?t.payloadBlockWarning:undefined);
    if(token!==this.token||!this.isConnected||this.blocked||base!==this.draft||(kind==="import"&&raw!==this.raw))return;
    if(kind==="current")this.checked=result;else this.imported=result;
   }catch(e){if(token===this.token)this.error=e instanceof Error?e.message:typeof e==="object"&&e!==null&&"message" in e?String(e.message):t.payloadError;}
