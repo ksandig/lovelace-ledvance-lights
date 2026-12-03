@@ -2,9 +2,9 @@
 
 Original German-language captures supplied by the project lead during E2c.8e on the installed 0.1.0 card (dbd3b36) with backend 0.5.0 (16759dd). All scenes are available in LAN-only mode on the reference device: 42 Tuya, 42 OEM moods, 103 OEM flags and 16 user scenes. The counts are an example, not universal. The images must retain their exact original bytes; image display widths below do not change the files.
 
-The gallery references are prepared for the eight original PNG assets; previews render when the staged originals are committed. The hashes below are the expected Git blob IDs, not evidence that the assets have already been uploaded.
+All eight original PNG assets were uploaded by the project lead in commit adb8c908e2a0d7113ef3c93a5e92f1216771a22e. Their repository Git blob IDs were checked against the previously recorded expected IDs: 8/8 match.
 
-| File | Dimensions | Expected Git blob SHA-1 |
+| File | Dimensions | Verified Git blob SHA-1 |
 | --- | --- | --- |
 | 01-white-mode.png | 512 × 339 | `21878763de7cbb564ad20b72276571d19d77cfdc` |
 | 02-colour-mode.png | 510 × 640 | `599f1ec0fd9937103155b136e02362f8b2375937` |
