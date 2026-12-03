@@ -190,7 +190,12 @@ class LedvanceLightsCard extends LitElement {
     </ha-card>`;
   }
 }
-if(!customElements.get("ledvance-lights-card")) customElements.define("ledvance-lights-card",LedvanceLightsCard);
+declare const __LDV_VERSION__: string;
+declare const __LDV_REVISION__: string;
+if(!customElements.get("ledvance-lights-card")) {
+  customElements.define("ledvance-lights-card",LedvanceLightsCard);
+  console.info(`[LEDVANCE Lights] Version ${__LDV_VERSION__} · Build ${__LDV_REVISION__}`);
+}
 const w=window as Window & {customCards?: {type:string;name:string;description:string}[]};
 w.customCards ??= [];
 if(!w.customCards.some(c=>c.type==="ledvance-lights-card")) w.customCards.push({type:"ledvance-lights-card",name:"LEDVANCE Lights",description:"Local-first light and scene control"});
