@@ -1,10 +1,10 @@
 # Installation, updates, migration and recovery
 
-This guide describes the planned first release 0.1.0. No frontend release has been published. The HACS procedure is prepared, not yet validated end to end; manual candidate installation is available for controlled testing. Manual migration from Prototype 017 and code/resource rollback/reinstallation passed on the reference installation. See [practical acceptance](e2c8e-practical-acceptance.md). HACS download, clean installation and full backup restore remain unverified.
+This guide describes version 0.1.0. See GitHub Releases for availability. Official HACS installation remains a separate end-to-end post-publication check. Manual migration from Prototype 017 and code/resource rollback/reinstallation passed on the reference installation. See [practical acceptance](e2c8e-practical-acceptance.md). HACS download, clean installation and full backup restore remain unverified.
 
 ## Prerequisites and backup
 
-Install and configure [hass-ledvance](https://github.com/ksandig/hass-ledvance) first. Use a compatible accessible light and scene API v1; the planned backend 0.5.0 is recommended for the full feature set. See [compatibility](compatibility.md).
+Install and configure [hass-ledvance](https://github.com/ksandig/hass-ledvance) first. Use a compatible accessible light and scene API v1; the backend 0.5.0 is recommended for the full feature set. See [compatibility](compatibility.md).
 
 Before updates or migration, make a recoverable HA backup including dashboards, resources, custom components and backend storage. Retain the old JavaScript file, exact resource URL/type, dashboard card YAML and previous backend/card versions or build revisions. Keep copies outside the HA host. The card does not store user scenes independently; they reside in the backend. See the [backend installation guide](https://github.com/ksandig/hass-ledvance/blob/faca748a8fb47f5baa20d67a087533b979993627/docs/installation.md).
 
