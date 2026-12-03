@@ -44,3 +44,5 @@ Enter a nonblank name and use Save scene. Modified payloads are validated by the
 User scenes are shared across lights in a configuration entry, not private to a card or device. Management requires backend permission. The card checks for stale edits before saving; the API does not provide atomic compare-and-swap. If a conflict occurs, cancel and reopen the scene. The backend remains responsible for authorization and persistence.
 
 See [card configuration](card-configuration.md) and [compatibility](compatibility.md).
+
+See the [screenshot gallery](images/README.md) for the Basic editor and two Advanced editor captures, including DP25 tools (original binary upload pending).
