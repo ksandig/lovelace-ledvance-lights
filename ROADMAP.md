@@ -26,3 +26,5 @@ Backend 0.4.1 released and HACS installation accepted (7/7); E2c.3 consumes inde
 
 - Prototype 015 CI #23 passed 98/98 tests; project lead screenshots confirm 203 scenes, 42 OEM moods and 103 flags, animation and filters. Reported narrow flag edge artifacts, missing Tuya filter and requested header/mode changes; full acceptance combined with 016.
 - Prototype 016: F07 dedicated static gapless flag segments with no animation element; F08 independent Tuya filter; F09 header lamp icon is sole accessible power button using existing command gate; F10 native scene activation sends only effect=scene when reported DP21 is not scene (music distinct); already reported scene opens library without sending command, including off state. Backend unchanged. CI and combined live acceptance pending. No merge or release.
+
+- Prototype 016a: source-first localized management template labels, consistent with native HA naming; tile labels, scene IDs, order and commands unchanged. Focused regression added; CI and combined live acceptance pending.

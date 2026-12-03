@@ -3,7 +3,7 @@ import {repeat} from "lit/directives/repeat.js";
 import type {Scene} from "./api";
 import {FILTERS,filterScenes,type SceneFilter} from "./scene-preview";
 import {strings} from "./localize";
-import {sceneLabel,sourceLabel} from "./scene-label";
+import {sceneLabel,templateLabel} from "./scene-label";
 import "./scene-tile";
 import {managementActions,managementSelection} from "./scene-draft";
 import {editorRequest} from "./advanced-model";
@@ -53,7 +53,7 @@ class LedvanceSceneGrid extends LitElement{
    ${filtered.length?html`<div class="grid">${repeat(filtered,s=>s.id,s=>html`<ledvance-scene-tile .scene=${s} .label=${sceneLabel(s,this.scenes)} .active=${!!s.effect&&s.effect===this.activeEffect} .disabled=${this.disabled} .language=${this.language} .motion=${this.motion}></ledvance-scene-tile>`)}</div>`:html`<p>${t.empty}</p>`}
    <p>${t.previewNote}</p>
    <dialog aria-labelledby="manager-title"><div class="dialog-head"><strong id="manager-title">${t.manageScenes}</strong><button class="icon-button" title=${t.cancel} aria-label=${t.cancel} @click=${()=>this.dialog?.close()}><ha-icon icon="mdi:close"></ha-icon></button></div>
-   <div class="dialog-body"><label>${t.selectTemplate}<select .value=${this.selected} @change=${(e:Event)=>this.selected=(e.target as HTMLSelectElement).value}><option value="" ?selected=${!this.selected}>${t.noTemplate}</option>${this.scenes.map(s=>html`<option value=${s.id} ?selected=${s.id===this.selected}>${sceneLabel(s,this.scenes)} — ${sourceLabel(s,this.language)}</option>`)}</select></label>
+   <div class="dialog-body"><label>${t.selectTemplate}<select .value=${this.selected} @change=${(e:Event)=>this.selected=(e.target as HTMLSelectElement).value}><option value="" ?selected=${!this.selected}>${t.noTemplate}</option>${this.scenes.map(s=>html`<option value=${s.id} ?selected=${s.id===this.selected}>${templateLabel(s,this.scenes,this.language)}</option>`)}</select></label>
    <label class="advanced-choice"><input type="checkbox" .checked=${this.advanced} @change=${(e:Event)=>this.advanced=(e.target as HTMLInputElement).checked}>${t.useAdvanced}</label>
    ${([["create","mdi:plus",t.newScene],["copy","mdi:content-copy",t.copyScene],["edit","mdi:pencil-outline",t.editScene],["delete","mdi:delete-outline",t.deleteScene]] as const).map(([action,icon,label])=>html`<button class=${action==="delete"?"delete":""} ?disabled=${!this.manage||!actions[action]} @click=${()=>this.choose(action)}><ha-icon icon=${icon}></ha-icon>${label}</button>`)}
    </div></dialog>`;

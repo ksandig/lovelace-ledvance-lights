@@ -16,3 +16,13 @@ export function sceneLabel(scene:Scene,scenes:Scene[]):string{
    .map(s=>s.id).sort();
  return peers.length>1?scene.name+" ("+(peers.indexOf(scene.id)+1)+")":scene.name;
 }
+
+/** Management selector follows native HA source-first naming, but uses the card locale. */
+export function templateLabel(scene:Scene,scenes:Scene[],language?:string):string{
+ const t=strings(language);
+ const de=language?.toLowerCase().startsWith("de");
+ const prefix=scene.source==="user"?(de?t.userFilter:"custom"):
+   scene.source==="tuya"?t.tuyaSource:
+   scene.category==="flag"?(de?"OEM - Flagge":"OEM - flag"):(de?"OEM - Szene":"OEM - scene");
+ return prefix+" - "+sceneLabel(scene,scenes);
+}
