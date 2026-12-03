@@ -1,0 +1,33 @@
+name: E2c.8b Prepare Node types
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/prepare-node-types.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+      - run: |
+          test "$(node --version)" = "v22.14.0"
+          test "$(npm --version)" = "10.9.2"
+          npm install --save-dev --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund @types/node@22.14.0
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+          sha256sum package.json package-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2c8b-node-types
+          path: |
+            package.json
+            package-lock.json
+          if-no-files-found: error
+          retention-days: 7
