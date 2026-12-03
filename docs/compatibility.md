@@ -13,7 +13,7 @@ The card requires the companion [hass-ledvance integration](https://github.com/k
 | Older than 0.4.1 | Not supported as a target for full card functionality |
 | Missing or incompatible API | Controls disabled; error shown |
 
-The planned 0.5.0 backend requires HA 2025.8.0 or later, with full backend tests passed on 2025.8.0 and 2026.2.3. This does not certify every intermediate HA release or imply that the card UI was live-tested on both versions. See the [backend compatibility guide](https://github.com/ksandig/hass-ledvance/blob/feature/e2c-oem-catalog/docs/compatibility.md).
+The planned 0.5.0 backend requires HA 2025.8.0 or later, with full backend tests passed on 2025.8.0, 2026.2.3 and 2026.12.0. This does not certify every intermediate HA release or imply that the card UI was live-tested on both versions. See the [backend compatibility guide](https://github.com/ksandig/hass-ledvance/blob/feature/e2c-oem-catalog/docs/compatibility.md).
 
 Legacy compatibility was exercised through browser-side API simulation (26/26 checks), not by installing older backend releases. The card requests include_builtin and language only when discovery advertises the confirmed ledvance-standard-dp25-rgbw-v1 profile. Older API-v1 backends receive the legacy list request. See [Q4 report](qa-e2c7-q4.md). Missing storage or an unsupported API version prevents normal operation.
 
@@ -29,4 +29,4 @@ See [practical acceptance](acceptance-e2c7.md), [F13](f13-colour-block-warning.m
 
 ## Versioned candidate acceptance
 
-The 0.1.0 card with backend 0.5.0 passed manual resource migration, three-mode regression and rollback/reinstallation on the reference installation, as reported by the project lead. The historical upstream-to-fork backend migration at 0.1.0 was performed; direct upstream-to-0.5.0 migration was not separately tested. See [practical acceptance](e2c8e-practical-acceptance.md). Read-only live testing is deferred. HA 2026.12.0 compatibility is [being prepared](e2c8e-ha-upgrade.md), not yet established.
+The 0.1.0 card with backend 0.5.0 passed manual resource migration, three-mode regression and rollback/reinstallation on the reference installation, as reported by the project lead. The historical upstream-to-independent-repository backend migration at 0.1.0 was performed; direct upstream-to-0.5.0 migration was not separately tested. See [practical acceptance](e2c8e-practical-acceptance.md). Read-only live testing is deferred. HA 2026.12.0 automated backend compatibility and practical upgrade acceptance passed; see [upgrade report](e2c8e-ha-upgrade.md).
