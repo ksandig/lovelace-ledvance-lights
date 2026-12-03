@@ -2,7 +2,7 @@
 
 A Home Assistant custom dashboard card for compatible lights provided by [hass-ledvance](https://github.com/ksandig/hass-ledvance). Control lights, browse native scenes and create your own effects without a separate device connection.
 
-> **Development branch:** This documentation describes the planned first release 0.1.0. No frontend release has been published yet. HACS installation and final migration acceptance remain pending.
+> **Development branch:** This documentation describes the planned first release 0.1.0. No frontend release has been published yet. Manual candidate migration and rollback passed; HACS installation and HA 2026.12.0 upgrade acceptance remain pending.
 
 ## Features
 
@@ -30,7 +30,7 @@ The following HACS procedure is prepared for the first published release; it can
 3. Install a published version and verify that the JavaScript module resource is registered once: `/hacsfiles/lovelace-ledvance-lights/lovelace-ledvance-lights.js`.
 4. Reload the browser and add the card to a dashboard.
 
-For manual testing, use the verified JavaScript from a candidate artifact, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Practical acceptance remains pending.
+For manual testing, use the verified JavaScript from a candidate artifact, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Manual migration from Prototype 017 and rollback/reinstallation passed on the reference installation. See [practical acceptance](docs/e2c8e-practical-acceptance.md).
 
 ## Add a card
 
@@ -48,7 +48,7 @@ See [card configuration and operation](docs/card-configuration.md).
 
 Choose Scenes to browse All, Static, Dynamic, My scenes, Tuya, OEM scenes and Flags. Selecting a valid scene tile activates its native HA effect. Use the management cog to create, copy, edit or delete user scenes, subject to permissions. Manufacturer templates are copy-only.
 
-The Basic editor provides per-block HSV controls and global speed and transition. Choose Advanced before opening a draft to edit exact timing, header and white-channel values or use DP25 tools. Both editors allow up to eight manually added blocks; longer valid imported or existing scenes are preserved.
+The Basic editor provides per-block HSV controls and global speed and transition. Choose Advanced before opening a draft to edit exact timing, header and white-channel values or use DP25 tools. Manual additions stop at eight total blocks; longer valid imported or existing scenes are preserved.
 
 See [scene editor](docs/scene-editor.md).
 
@@ -64,7 +64,7 @@ See [scene editor](docs/scene-editor.md).
 - [Roadmap](ROADMAP.md)
 - [Packaging acceptance](docs/e2c8c-packaging-acceptance.md)
 
-Actual UI screenshots will be added from the installed card during practical acceptance.
+See the [screenshot gallery](docs/images/README.md) for the eight inspected original captures (binary upload pending), the [practical acceptance report](docs/e2c8e-practical-acceptance.md) and [HA upgrade preparation](docs/e2c8e-ha-upgrade.md).
 
 ## Development
 
