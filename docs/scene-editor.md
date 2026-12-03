@@ -45,4 +45,4 @@ User scenes are shared across lights in a configuration entry, not private to a 
 
 See [card configuration](card-configuration.md) and [compatibility](compatibility.md).
 
-See the [screenshot gallery](images/README.md) for the Basic editor and two Advanced editor captures, including DP25 tools (original binary upload pending).
+See the [screenshot gallery](images/README.md) for the Basic editor and two Advanced editor captures, including DP25 tools (all eight original PNG assets uploaded and verified).
