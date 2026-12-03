@@ -1,6 +1,6 @@
 # Installation, updates, migration and recovery
 
-This guide describes the planned first release 0.1.0. No frontend release has been published. The HACS procedure is prepared, not yet validated end to end; manual candidate installation is available for controlled testing. Practical migration and rollback acceptance remains E2c.8e.
+This guide describes the planned first release 0.1.0. No frontend release has been published. The HACS procedure is prepared, not yet validated end to end; manual candidate installation is available for controlled testing. Manual migration from Prototype 017 and code/resource rollback/reinstallation passed on the reference installation. See [practical acceptance](e2c8e-practical-acceptance.md). HACS download, clean installation and full backup restore remain unverified.
 
 ## Prerequisites and backup
 
