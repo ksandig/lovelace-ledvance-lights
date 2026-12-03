@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.1.0
 
-Planned first public release. No release date assigned. Development builds already carry version 0.1.0; this is not evidence of publication.
+First public release; see [GitHub Releases](https://github.com/ksandig/lovelace-ledvance-lights/releases) for publication status and availability.
 
 ### Added — light controls and configuration
 
@@ -61,4 +61,4 @@ Planned first public release. No release date assigned. Development builds alrea
 - Prototype 017/F12: 52/52 reported practical checks. E2c.7: 97/97 reported practical checks, including simulated rejection and legacy API cases and real hardware checks. See [acceptance](docs/acceptance-e2c7.md) and [F13](docs/f13-colour-block-warning.md).
 - Final packaging baseline: 124/124 tests in 11 files, reproducible independent builds and verified candidate artifact. See [packaging acceptance](docs/e2c8c-packaging-acceptance.md).
 - Official frontend HACS validation remains pending the first matching published JS asset. Candidate artifacts are not GitHub Releases.
-- Practical installation, migration and rollback acceptance and explicit release approval remain pending.
+- Practical manual candidate migration, rollback/reinstallation and HA Core upgrade 2026.11.3 to 2026.12.0 passed; combined backend/card practical acceptance 106/107, one deferred restricted-user live check, no reported failures. See [final candidate acceptance](docs/e2c8e-final-candidate-acceptance.md). Official managed HACS installation remains a separate post-publication check.
