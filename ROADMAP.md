@@ -44,3 +44,7 @@ Backend 0.4.1 released and HACS installation accepted (7/7); E2c.3 consumes inde
 - E2c.7 final acceptance: Q1 10/10, Q2 21/21, Q3 22/22, Q4 26/26, Q5 12/12, Q6 6/6; total 97/97. Backend test-only commit 86a0cba: 217 tests + 169 subtests passed. Both earlier deferred optical checks closed; eight blocks including fully dark black reproduced in LAN-only mode, save leaves output unchanged. Earlier accepted results retained. See docs/acceptance-e2c7.md and linked individual reports. No production changes, merge, release or version change.
 
 - E2c.8c: technical packaging preparation complete (2026-12-03); both candidate workflows and independently verified artifacts passed. Official frontend HACS validation remains deferred until a matching published release asset exists. See [packaging acceptance](docs/e2c8c-packaging-acceptance.md). Next E2c.8d documentation, subject to project lead approval. No merge, release, tag or product version bump.
+
+## E2c.8d documentation
+
+- E2c.8d.1–7 implemented and statically reviewed on both feature branches, 2026-12-03. See [documentation acceptance](docs/e2c8d-documentation-acceptance.md). Four review findings corrected; 96 current document file links checked, no missing targets. Final correction/documentation CI pending verification. Practical installation/migration/rollback, screenshots and stable public links remain release-preparation gates. Next E2c.8e, subject to project lead approval. No merge, tag, release or version bump.
