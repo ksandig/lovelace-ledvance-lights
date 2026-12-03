@@ -31,8 +31,13 @@ assert.ok(code.includes(licenseText("LICENSE")), "Missing project license");
 for (const [path, metadata] of Object.entries(lock.packages)) {
   if (!path || metadata.dev) continue;
   const files = readdirSync(path).filter(name => /^licen[cs]e(?:\..+)?$/i.test(name));
-  assert.ok(files.length, "Missing license file: " + path);
   assert.ok(code.includes(path + "@" + metadata.version), "Missing attribution: " + path);
+  if (!files.length) {
+    assert.equal(path, "node_modules/@lit-labs/ssr-dom-shim", "Unexpected missing license");
+    assert.equal(metadata.version, "1.6.0", "Unreviewed SSR shim version");
+    assert.ok(code.includes(licenseText("licenses/lit-ssr-dom-shim-1.6.0.txt")), "Missing upstream SSR shim license");
+    continue;
+  }
   for (const file of files) assert.ok(code.includes(licenseText(path + "/" + file)), "Missing license text: " + path + "/" + file);
 }
 console.log("Single-file package verified:", filename, bytes.length, "bytes");
