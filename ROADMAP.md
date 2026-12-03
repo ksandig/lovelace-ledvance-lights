@@ -17,8 +17,8 @@
 - E2c.5b: separate immutable flag templates after E2c.6d consolidation. Reported research: 103 candidate definitions, 97 measured references including earlier Germany measurement; six pending readbacks. Source extraction and complete byte comparison must be reproducible before implementation.
 - E2c.5d (proposed identifier): LEDVANCE OEM mood catalog, separate from generic Tuya and user scenes. App inventory: four static and 38 dynamic entries, including duplicate German name Meereswelle. Full independent source/readback reconciliation pending.
 - Catalog work order: verify research evidence and redistribution permissions; agree backend catalog/API and capability selection; implement backend with tests; then frontend category/filter/preview and copy workflows; cross-mode acceptance. No automatic import into user storage.
-- E2c.7: browser, mobile, light/dark theme, non-admin and failure tests.
-- E2c.8: reproducible build, HACS packaging, real HA acceptance and explicit release approval.
+- E2c.7: completed and accepted 2026-12-03; focused QA 97/97 practical checks plus real HA authorization tests. See [final acceptance](docs/acceptance-e2c7.md).
+- E2c.8: next, not started; reproducible build, HACS packaging, real HA acceptance and explicit release approval.
 
 Backend 0.4.1 released and HACS installation accepted (7/7); E2c.3 consumes independent stored light attributes. Backend 0.4.2 fixes duplicate-payload identity. Keep backend unchanged for remaining editor acceptance; catalog extensions require separate approved backend work; use native HA light services and hass_ledvance scene services. No credentials in the card. Do not copy private device identifiers or logs into the repository.
 
@@ -39,3 +39,5 @@ Backend 0.4.1 released and HACS installation accepted (7/7); E2c.3 consumes inde
 - Prototype 016d CI #29 passed; F12 included in 017 focused live acceptance. Prototype 017: individual HSV sliders per collapsible Basic colour block, global speed and transition only; preserve untouched exact DP25 fields, transient preview/commit and mixed timing confirmation. Advanced unchanged; no black special switch. CI and focused live acceptance pending. No merge or release.
 
 - Prototype 017 and F12 accepted: 52/52 live checks, zero failures/open/deferred; CI #30 119/119 in 11 files. See docs/acceptance-017.md. E2c.7 started with focused QA plan in docs/qa-e2c7.md; previous checks retained. No merge or release.
+
+- E2c.7 final acceptance: Q1 10/10, Q2 21/21, Q3 22/22, Q4 26/26, Q5 12/12, Q6 6/6; total 97/97. Backend test-only commit 86a0cba: 217 tests + 169 subtests passed. Both earlier deferred optical checks closed; eight blocks including fully dark black reproduced in LAN-only mode, save leaves output unchanged. Earlier accepted results retained. See docs/acceptance-e2c7.md and linked individual reports. No production changes, merge, release or version change.
