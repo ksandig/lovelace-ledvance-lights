@@ -22,6 +22,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
+      - name: Verify installable single-file package
+        run: node scripts/check-package.mjs
       - name: Verify lockfile unchanged
         run: git diff --exit-code -- package-lock.json
       - uses: actions/upload-artifact@v4
