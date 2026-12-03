@@ -10,7 +10,7 @@ describe("F07/F09 template guardrails",()=>{
    expect(tile).toContain('p!.colors.map(c=>html');
    expect(tile).toContain('display:flex;gap:0;overflow:hidden');
    expect(tile).toContain('flex:1 1 0;min-width:0');
-   expect(tile).toContain(':p?.animated?html`<span class="animation"');
+   expect(tile).not.toContain('class="animation"');
  });
  it("uses a single native button with existing guarded command path for power",()=>{
    expect(card).toContain('<header><button class=');
@@ -22,5 +22,17 @@ describe("F07/F09 template guardrails",()=>{
  it("routes explicit scene mode through guarded command path",()=>{
    expect(card).toContain('sceneModeCommand(state.attributes,this.library?.work_mode)');
    expect(card).toContain('if(data)void this.command("turn_on",data)');
+ });
+});
+
+describe("F11 single-layer animated previews",()=>{
+ it("animates the rounded preview background rather than a translated overlay",()=>{
+   expect(tile).toContain('.preview.animated{background-size:200% 100%;background-repeat:no-repeat;background-position:0% 50%}');
+   expect(tile).toContain('backgroundPosition:"0% 50%"');
+   expect(tile).toContain('backgroundPosition:"100% 50%"');
+   expect(tile).not.toContain('translateX(');
+   expect(tile).toContain('p?.animated?flowingBackground(p.colors):paletteBackground');
+   expect(tile).toContain('this.animation?.pause()');
+   expect(tile).toContain('this.animation.play()');
  });
 });

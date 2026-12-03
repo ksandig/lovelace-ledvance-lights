@@ -45,17 +45,15 @@ class LedvanceSceneTile extends LitElement{
  }
  protected updated(){this.updateAnimation();}
  private updateAnimation(){
-   const target=this.renderRoot.querySelector<HTMLElement>(".animation");
+   const target=this.renderRoot.querySelector<HTMLElement>(".preview.animated");
    const running=this.isConnected&&this.visible&&!document.hidden&&this.motion&&!this.media?.matches&&!!this.plan?.animated;
    if(!running){
      this.animation?.pause();
-     if(target)target.hidden=!this.plan?.animated;
      return;
    }
    if(!target||!this.plan)return;
    if(typeof target.animate!=="function")return;
-   if(!this.animation)this.animation=target.animate([{transform:"translateX(0%)"},{transform:"translateX(-50%)"}],{duration:this.plan.duration,iterations:Infinity,easing:"linear"});
-   target.hidden=false;
+   if(!this.animation)this.animation=target.animate([{backgroundPosition:"0% 50%"},{backgroundPosition:"100% 50%"}],{duration:this.plan.duration,iterations:Infinity,easing:"linear"});
    this.animation.play();
  }
  static styles=css`
@@ -67,8 +65,7 @@ class LedvanceSceneTile extends LitElement{
  .preview{position:relative;display:block;margin:5px 5px 0;border-radius:8px;overflow:hidden;border:1px solid var(--divider-color)}
  .flag-palette{position:absolute;inset:0;display:flex;gap:0;overflow:hidden}
  .flag-palette>span{flex:1 1 0;min-width:0}
- .animation{position:absolute;top:0;bottom:0;left:0;width:200%;pointer-events:none}
- .animation[hidden]{display:none}
+ .preview.animated{background-size:200% 100%;background-repeat:no-repeat;background-position:0% 50%}
  .check{position:absolute;top:5px;right:5px;border-radius:50%;background:var(--card-background-color);color:var(--primary-color);padding:3px;--mdc-icon-size:16px}
  .body{display:grid;gap:4px;padding:8px;align-content:start;min-width:0}
  .name{font-size:.9rem;font-weight:500;overflow-wrap:anywhere}
@@ -79,9 +76,9 @@ class LedvanceSceneTile extends LitElement{
    const s=this.scene,t=strings(this.language),p=this.plan;
    if(!s)return nothing;
    const flag=isFlag(s)&&!!p;
-   const palette=flag?"var(--secondary-background-color)":paletteBackground(p?.colors??[]);
+   const palette=flag?"var(--secondary-background-color)":p?.animated?flowingBackground(p.colors):paletteBackground(p?.colors??[]);
    return html`<button class=${this.active?"active":""} aria-pressed=${this.active} aria-label=${(this.label??s.name)+" — "+sourceLabel(s,this.language)+(this.active?" – "+t.activeScene:"")} ?disabled=${this.disabled||!s.valid||!s.effect} @click=${()=>this.dispatchEvent(new CustomEvent("scene-select",{detail:{id:s.id},bubbles:true,composed:true}))}>
-   <span class="preview" style=${"background:"+palette} aria-hidden="true">${flag?html`<span class="flag-palette">${p!.colors.map(c=>html`<span style=${"background-color:"+c}></span>`)}</span>`:p?.animated?html`<span class="animation" style=${"background:"+flowingBackground(p.colors)}></span>`:nothing}${this.active?html`<ha-icon class="check" icon="mdi:check"></ha-icon>`:nothing}</span>
+   <span class=${"preview"+(p?.animated?" animated":"")} style=${"background-image:"+(p?.animated?palette:"none")+";background-color:"+(p?.animated?"transparent":flag?"var(--secondary-background-color)":p?.colors.length===1?p.colors[0]:"var(--secondary-background-color)") + (!p?.animated&&!flag&&p&&p.colors.length>1?";background-image:"+palette:"")} aria-hidden="true">${flag?html`<span class="flag-palette">${p!.colors.map(c=>html`<span style=${"background-color:"+c}></span>`)}</span>`:nothing}${this.active?html`<ha-icon class="check" icon="mdi:check"></ha-icon>`:nothing}</span>
    <span class="body"><span class="name">${this.label??s.name}</span><span class="meta">${s.source==="user"?html`<ha-icon icon="mdi:account"></ha-icon>`:nothing}<span>${sourceLabel(s,this.language)} · ${!s.valid?t.invalidScene:isDynamic(s)?t.dynamicFilter:t.staticFilter}</span></span></span>
    </button>`;
  }
