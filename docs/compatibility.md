@@ -26,3 +26,7 @@ Eight blocks were live-tested on the reference device, including black blocks. L
 ## Evidence and limitations
 
 See [practical acceptance](acceptance-e2c7.md), [F13](f13-colour-block-warning.md) and [packaging acceptance](e2c8c-packaging-acceptance.md). The practical acceptance includes simulated failure/legacy responses and real hardware checks; it is not universal device certification. The official HACS frontend download and validation remain pending publication of the matching JavaScript asset. Candidate artifacts are not published releases.
+
+## Versioned candidate acceptance
+
+The 0.1.0 card with backend 0.5.0 passed manual resource migration, three-mode regression and rollback/reinstallation on the reference installation, as reported by the project lead. The historical upstream-to-fork backend migration at 0.1.0 was performed; direct upstream-to-0.5.0 migration was not separately tested. See [practical acceptance](e2c8e-practical-acceptance.md). Read-only live testing is deferred. HA 2026.12.0 compatibility is [being prepared](e2c8e-ha-upgrade.md), not yet established.
