@@ -1,8 +1,13 @@
 # Lovelace LEDVANCE Lights
 
+[![Frontend CI](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/ci.yml)
+[![Reproducible build](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/reproducibility.yml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/reproducibility.yml)
+[![Release candidate](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/release-candidate.yml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/release-candidate.yml)
+[![HACS Validation](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/hacs.yaml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/hacs.yaml)
+
 A Home Assistant custom dashboard card for compatible lights provided by [hass-ledvance](https://github.com/ksandig/hass-ledvance). Control lights, browse native scenes and create your own effects without a separate device connection.
 
-> **Development branch:** This documentation describes the planned first release 0.1.0. No frontend release has been published yet. Manual candidate migration and rollback passed; HACS installation and HA 2026.12.0 upgrade acceptance remain pending.
+> **Development branch:** This documentation describes the planned first release 0.1.0. No frontend release has been published yet. Manual candidate migration and rollback passed; HACS installation and official HACS validation remains pending; HA 2026.12.0 upgrade acceptance passed.
 
 ## Features
 
@@ -64,7 +69,7 @@ See [scene editor](docs/scene-editor.md).
 - [Roadmap](ROADMAP.md)
 - [Packaging acceptance](docs/e2c8c-packaging-acceptance.md)
 
-See the [screenshot gallery](docs/images/README.md) for the eight inspected original captures (binary upload pending), the [practical acceptance report](docs/e2c8e-practical-acceptance.md) and [HA upgrade preparation](docs/e2c8e-ha-upgrade.md).
+See the [screenshot gallery](docs/images/README.md) for the eight inspected original captures (all eight PNGs uploaded and Git blob IDs verified), the [practical acceptance report](docs/e2c8e-practical-acceptance.md) and [HA upgrade preparation](docs/e2c8e-ha-upgrade.md).
 
 ## Development
 
