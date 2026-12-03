@@ -22,14 +22,17 @@ export function commitSlider(d:SceneDraft,target:SliderTarget,value:number,confi
  else if(sliderValue(d,target)===value)return d;
  return sliderDraft(d,target,value);
 }
-/** Editor chromaticity only. White-only blocks retain their temperature;
- * RGB zero-value blocks show their stored hue/saturation, not light output.
+/** Editor chromaticity at nonzero brightness; fully dark blocks are black.
+ * White-only blocks retain their temperature independent of white brightness.
  * The scene tile/output preview continues using blockColour unchanged.
  */
 export function editorBlockColour(b:SceneBlock):string{
- return b.value===0&&b.white_brightness>0
-  ?whitePreview(2000+4536*b.white_temperature/1000,100)
-  :hsColor(b.hue%360,b.saturation/10,100);
+ if(b.value===0){
+  return b.white_brightness>0
+   ?whitePreview(2000+4536*b.white_temperature/1000,100)
+   :"rgb(0,0,0)";
+ }
+ return hsColor(b.hue%360,b.saturation/10,100);
 }
 export function sliderTrack(d:SceneDraft,target:SliderTarget):string{
  switch(target.field){

@@ -13,7 +13,34 @@ describe("editor slider transactions",()=>{
  it("previews and commits hue only for the selected block",()=>{const d=newDraft(),target={field:"hue",index:1} as const;const p=previewDraft(d,{base:d,target,value:30});expect(p.blocks[0]).toBe(d.blocks[0]);expect(p.blocks[1]).toEqual({...d.blocks[1],hue:30});expect(commitSlider(d,target,30,()=>false)).toEqual(p);expect(commitSlider(d,{field:"hue",index:8},30,()=>true)).toBe(d);expect(sameTarget(target,{field:"hue",index:0})).toBe(false);});
 });
 describe("editor colour representation",()=>{
- it("ignores RGB brightness including zero but retains saturation",()=>{const b={...newBlock(),hue:0};expect(editorBlockColour({...b,value:350})).toBe("rgb(255,0,0)");expect(editorBlockColour({...b,value:0})).toBe("rgb(255,0,0)");expect(editorBlockColour({...b,saturation:0,value:350})).toBe("rgb(255,255,255)");expect(blockColour({...b,value:0})).toBe("rgb(0,0,0)");});
+ it("ignores nonzero RGB brightness but retains saturation",()=>{const b={...newBlock(),hue:0};expect(editorBlockColour({...b,value:350})).toBe("rgb(255,0,0)");expect(editorBlockColour({...b,value:1})).toBe("rgb(255,0,0)");expect(editorBlockColour({...b,saturation:0,value:350})).toBe("rgb(255,255,255)");expect(blockColour({...b,value:0})).toBe("rgb(0,0,0)");});
  it("shows white-channel chromaticity independently of white brightness",()=>{const b={...newBlock(),value:0,white_brightness:350,white_temperature:500};expect(editorBlockColour(b)).toBe(editorBlockColour({...b,white_brightness:1000}));expect(editorBlockColour(b)).not.toBe(blockColour(b));});
  it("uses a neutral brightness track and separate saturation and hue tracks",()=>{const d=newDraft();expect(sliderTrack(d,{field:"value"})).toBe("linear-gradient(90deg,#000,#fff)");expect(sliderTrack(d,{field:"saturation"})).toContain("white,rgb");expect(sliderTrack(d,{field:"hue",index:0})).toContain("red,yellow,lime");});
+});
+
+describe("F12 dark editor blocks",()=>{
+ it("shows achromatic black and zero-brightness chromatic blocks as black without a white channel",()=>{
+  for(const [hue,saturation] of [[0,0],[0,1000],[120,500],[360,1000]]){
+   const b={...newBlock(),hue,saturation,value:0,white_brightness:0,white_temperature:500};
+   const before={...b};
+   expect(editorBlockColour(b)).toBe("rgb(0,0,0)");
+   expect(editorBlockColour(b)).toBe(blockColour(b));
+   expect(b).toEqual(before);
+  }
+ });
+ it("preserves active white-channel temperature and nonzero RGB chromaticity",()=>{
+  const b={...newBlock(),hue:0,saturation:1000,value:0,white_brightness:1,white_temperature:500};
+  expect(editorBlockColour(b)).not.toBe("rgb(0,0,0)");
+  expect(editorBlockColour(b)).toBe(editorBlockColour({...b,white_brightness:1000}));
+  expect(editorBlockColour({...b,value:1})).toBe("rgb(255,0,0)");
+  expect(editorBlockColour({...b,value:1000,saturation:0})).toBe("rgb(255,255,255)");
+ });
+ it("preserves black-red-yellow source blocks and draft values in the editor palette",()=>{
+  const blocks=[{...newBlock(),hue:0,saturation:0,value:0,white_brightness:0},
+   {...newBlock(),hue:0,saturation:1000,value:1000,white_brightness:0},
+   {...newBlock(),hue:48,saturation:1000,value:1000,white_brightness:0}];
+  const before=blocks.map(b=>({...b}));
+  expect(blocks.map(editorBlockColour)).toEqual(["rgb(0,0,0)","rgb(255,0,0)","rgb(255,204,0)"]);
+  expect(blocks).toEqual(before);
+ });
 });
