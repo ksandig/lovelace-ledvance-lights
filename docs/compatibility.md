@@ -1,6 +1,6 @@
 # Compatibility
 
-This document describes the planned first release, 0.1.0, which is not yet published.
+This document describes version 0.1.0; see GitHub Releases for availability.
 
 ## Backend and Home Assistant
 
@@ -8,12 +8,12 @@ The card requires the companion [hass-ledvance integration](https://github.com/k
 
 | Backend | Status |
 | --- | --- |
-| Planned 0.5.0 | Recommended for the complete feature set, including OEM library on supported profiles |
+| 0.5.0 | Recommended for the complete feature set, including OEM library on supported profiles |
 | 0.4.1 / 0.4.2 | Legacy API-v1 compatibility intended; independent stored settings required for full light controls; no OEM library |
 | Older than 0.4.1 | Not supported as a target for full card functionality |
 | Missing or incompatible API | Controls disabled; error shown |
 
-The planned 0.5.0 backend requires HA 2025.8.0 or later, with full backend tests passed on 2025.8.0, 2026.2.3 and 2026.12.0. This does not certify every intermediate HA release or imply that the card UI was live-tested on every listed version. See the [backend compatibility guide](https://github.com/ksandig/hass-ledvance/blob/faca748a8fb47f5baa20d67a087533b979993627/docs/compatibility.md).
+The 0.5.0 backend requires HA 2025.8.0 or later, with full backend tests passed on 2025.8.0, 2026.2.3 and 2026.12.0. This does not certify every intermediate HA release or imply that the card UI was live-tested on every listed version. See the [backend compatibility guide](https://github.com/ksandig/hass-ledvance/blob/faca748a8fb47f5baa20d67a087533b979993627/docs/compatibility.md).
 
 Legacy compatibility was exercised through browser-side API simulation (26/26 checks), not by installing older backend releases. The card requests include_builtin and language only when discovery advertises the confirmed ledvance-standard-dp25-rgbw-v1 profile. Older API-v1 backends receive the legacy list request. See [Q4 report](qa-e2c7-q4.md). Missing storage or an unsupported API version prevents normal operation.
 
