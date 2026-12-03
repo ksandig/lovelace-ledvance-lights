@@ -3,6 +3,7 @@ import {repeat} from "lit/directives/repeat.js";
 import type {Scene} from "./api";
 import {FILTERS,filterScenes,type SceneFilter} from "./scene-preview";
 import {strings} from "./localize";
+import {sceneLabel,sourceLabel} from "./scene-label";
 import "./scene-tile";
 import {managementActions,managementSelection} from "./scene-draft";
 import {editorRequest} from "./advanced-model";
@@ -46,13 +47,13 @@ class LedvanceSceneGrid extends LitElement{
  render(){
    const t=strings(this.language),filtered=filterScenes(this.scenes,this.filter);
    const actions=managementActions(this.scenes.find(s=>s.id===this.selected));
-   const names={all:t.allFilter,static:t.staticFilter,dynamic:t.dynamicFilter,user:t.userFilter};
+   const names={all:t.allFilter,static:t.staticFilter,dynamic:t.dynamicFilter,user:t.userFilter,mood:t.moodFilter,flag:t.flagFilter};
    return html`<div class="toolbar"><span>${t.scenes}: ${filtered.length}/${this.scenes.length}</span><div class="toolbar-actions">${this.manage?html`<button class="icon-button" title=${t.manageScenes} aria-label=${t.manageScenes} @click=${()=>this.openManager()}><ha-icon icon="mdi:cog"></ha-icon></button>`:nothing}<button class="motion" aria-pressed=${!this.motion} aria-label=${this.motion?t.pausePreview:t.resumePreview} title=${this.motion?t.pausePreview:t.resumePreview} @click=${()=>this.motion=!this.motion}><ha-icon icon=${this.motion?"mdi:pause":"mdi:play"}></ha-icon></button></div></div>
    <div class="filters" role="group" aria-label=${t.filterScenes}>${FILTERS.map(f=>html`<button aria-pressed=${this.filter===f} @click=${()=>this.filter=f}>${names[f]} (${filterScenes(this.scenes,f).length})</button>`)}</div>
-   ${filtered.length?html`<div class="grid">${repeat(filtered,s=>s.id,s=>html`<ledvance-scene-tile .scene=${s} .active=${!!s.effect&&s.effect===this.activeEffect} .disabled=${this.disabled} .language=${this.language} .motion=${this.motion}></ledvance-scene-tile>`)}</div>`:html`<p>${t.empty}</p>`}
+   ${filtered.length?html`<div class="grid">${repeat(filtered,s=>s.id,s=>html`<ledvance-scene-tile .scene=${s} .label=${sceneLabel(s,this.scenes)} .active=${!!s.effect&&s.effect===this.activeEffect} .disabled=${this.disabled} .language=${this.language} .motion=${this.motion}></ledvance-scene-tile>`)}</div>`:html`<p>${t.empty}</p>`}
    <p>${t.previewNote}</p>
    <dialog aria-labelledby="manager-title"><div class="dialog-head"><strong id="manager-title">${t.manageScenes}</strong><button class="icon-button" title=${t.cancel} aria-label=${t.cancel} @click=${()=>this.dialog?.close()}><ha-icon icon="mdi:close"></ha-icon></button></div>
-   <div class="dialog-body"><label>${t.selectTemplate}<select .value=${this.selected} @change=${(e:Event)=>this.selected=(e.target as HTMLSelectElement).value}><option value="" ?selected=${!this.selected}>${t.noTemplate}</option>${this.scenes.map(s=>html`<option value=${s.id} ?selected=${s.id===this.selected}>${s.name} — ${s.source==="user"?t.userFilter:t.manufacturer}</option>`)}</select></label>
+   <div class="dialog-body"><label>${t.selectTemplate}<select .value=${this.selected} @change=${(e:Event)=>this.selected=(e.target as HTMLSelectElement).value}><option value="" ?selected=${!this.selected}>${t.noTemplate}</option>${this.scenes.map(s=>html`<option value=${s.id} ?selected=${s.id===this.selected}>${sceneLabel(s,this.scenes)} — ${sourceLabel(s,this.language)}</option>`)}</select></label>
    <label class="advanced-choice"><input type="checkbox" .checked=${this.advanced} @change=${(e:Event)=>this.advanced=(e.target as HTMLInputElement).checked}>${t.useAdvanced}</label>
    ${([["create","mdi:plus",t.newScene],["copy","mdi:content-copy",t.copyScene],["edit","mdi:pencil-outline",t.editScene],["delete","mdi:delete-outline",t.deleteScene]] as const).map(([action,icon,label])=>html`<button class=${action==="delete"?"delete":""} ?disabled=${!this.manage||!actions[action]} @click=${()=>this.choose(action)}><ha-icon icon=${icon}></ha-icon>${label}</button>`)}
    </div></dialog>`;

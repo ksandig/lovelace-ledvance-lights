@@ -23,3 +23,20 @@ describe("basic editor authoring limits",()=>{
  it("preserves existing longer scenes",()=>{const longer={...scene,blocks:Array.from({length:9},()=>newBlock())};const d=newDraft(longer);expect(d.blocks.length).toBe(9);expect(samePayload(d)).toBe(true);expect(addBlock(d)).toBe(d);});
  it("requires a nonblank scene name",()=>{expect(hasSceneName(newDraft())).toBe(false);expect(hasSceneName({...newDraft(),name:"  "})).toBe(false);expect(hasSceneName({...newDraft(),name:"Test"})).toBe(true);});
 });
+
+describe("immutable OEM templates",()=>{
+ it("copies both built-in categories without changing source payload or identity",()=>{
+   for(const category of ["flag","mood"]){
+     const original:Scene={...scene,id:"ledvance:"+category+":01",source:"builtin",category};
+     expect(managementActions(original)).toEqual({create:true,copy:true,edit:false,delete:false});
+     const draft=newDraft(original);
+     expect(draft.copy).toBe(true);expect(draft.name).toBe("");expect(samePayload(draft)).toBe(true);
+     expect(patchBlock(draft,0,{hue:42}).blocks[0].hue).toBe(42);
+     expect(original.blocks[0].hue).toBe(120);
+     expect(sceneConflict(draft,[])).toBe(false);
+   }
+ });
+ it("does not allow invalid OEM templates to be copied or modified",()=>{
+   expect(managementActions({...scene,source:"builtin",valid:false})).toEqual({create:true,copy:false,edit:false,delete:false});
+ });
+});

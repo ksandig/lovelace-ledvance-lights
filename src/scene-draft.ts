@@ -2,7 +2,8 @@ import type {Scene,SceneBlock} from "./api";
 export interface SceneDraft {name:string;header:number;blocks:SceneBlock[];original?:Scene;copy:boolean}
 export function newBlock():SceneBlock{return {timing_a:50,timing_b:50,transition:2,hue:120,saturation:1000,value:1000,white_brightness:0,white_temperature:0};}
 export function newDraft(scene?:Scene,copy=false):SceneDraft{
- return scene?{name:copy?"":scene.name,header:scene.header,blocks:scene.blocks.map(b=>({...b})),original:scene,copy}:{name:"",header:1,blocks:[newBlock(),{...newBlock(),hue:240}],copy:false};
+ const asCopy=copy||!!scene&&scene.source!=="user";
+ return scene?{name:asCopy?"":scene.name,header:scene.header,blocks:scene.blocks.map(b=>({...b})),original:scene,copy:asCopy}:{name:"",header:1,blocks:[newBlock(),{...newBlock(),hue:240}],copy:false};
 }
 export function patchBlock(d:SceneDraft,index:number,patch:Partial<SceneBlock>):SceneDraft{
  return {...d,blocks:d.blocks.map((b,i)=>i===index?{...b,...patch}:b)};

@@ -51,7 +51,7 @@ class LedvanceLightsCard extends LitElement {
     if(this.draft||this.saving||this.sending||!canManage(this.device,this.library))return;
     const scene=id?this.library?.scenes.find(s=>s.id===id):undefined;
     if(id&&(!scene||!scene.valid||(!copy&&scene.source!=="user")))return;
-    this.advanced=advanced;this.editorError="";this.draft=newDraft(scene,copy||scene?.source==="tuya");this.tab="scene";
+    this.advanced=advanced;this.editorError="";this.draft=newDraft(scene,copy||!!scene&&scene.source!=="user");this.tab="scene";
   }
   private async saveDraft(){
     const d=this.draft,h=this.hass,device=this.device,library=this.library,g=this.configGeneration;
@@ -108,7 +108,9 @@ class LedvanceLightsCard extends LitElement {
   protected updated(changed: Map<PropertyKey,unknown>){
     if (changed.has("config") || (changed.has("hass") && !changed.get("hass"))) void this.refresh();
     else if(changed.has("hass")&&this.config?.entity){
-      const previous=(changed.get("hass") as Hass|undefined)?.states[this.config.entity];
+      const oldHass=changed.get("hass") as Hass|undefined;
+      if(oldHass?.language!==this.hass?.language){void this.refresh();return;}
+      const previous=oldHass?.states[this.config.entity];
       const next=this.hass?.states[this.config.entity];
       if(previous?.state!==next?.state||previous?.attributes.effect!==next?.attributes.effect||previous?.attributes.color_mode!==next?.attributes.color_mode||previous?.attributes.work_mode!==next?.attributes.work_mode){this.tab=undefined;void this.refresh();}
     }

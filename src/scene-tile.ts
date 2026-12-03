@@ -2,15 +2,17 @@ import {LitElement,html,css,nothing} from "lit";
 import {previewPlan,paletteBackground,flowingBackground,isDynamic,type PreviewPlan} from "./scene-preview";
 import type {Scene} from "./api";
 import {strings} from "./localize";
+import {sourceLabel} from "./scene-label";
 
 class LedvanceSceneTile extends LitElement{
- static properties={scene:{attribute:false},active:{type:Boolean},disabled:{type:Boolean},language:{attribute:false},motion:{type:Boolean},visible:{state:true}};
- declare scene?:Scene;declare active:boolean;declare disabled:boolean;declare language?:string;declare motion:boolean;declare visible:boolean;
+ static properties={scene:{attribute:false},label:{attribute:false},active:{type:Boolean},disabled:{type:Boolean},language:{attribute:false},motion:{type:Boolean},visible:{state:true}};
+ declare scene?:Scene;declare label?:string;declare active:boolean;declare disabled:boolean;declare language?:string;declare motion:boolean;declare visible:boolean;
  private observer?:IntersectionObserver;
  private animation?:Animation;
  private plan?:PreviewPlan;
  private payload?:string;
  private previousValid?:boolean;
+ private previousKind?:string;
  private media?:MediaQueryList;
  private readonly visibilityChanged=()=>this.updateAnimation();
  constructor(){super();this.active=false;this.disabled=true;this.motion=true;this.visible=false;}
@@ -33,7 +35,9 @@ class LedvanceSceneTile extends LitElement{
    super.disconnectedCallback();
  }
  protected willUpdate(){
-   if(this.scene?.payload!==this.payload||this.scene?.valid!==this.previousValid){
+   const kind=this.scene?.source+":"+this.scene?.category;
+   if(this.scene?.payload!==this.payload||this.scene?.valid!==this.previousValid||kind!==this.previousKind){
+     this.previousKind=kind;
      this.payload=this.scene?.payload;this.previousValid=this.scene?.valid;
      this.plan=this.scene?previewPlan(this.scene):undefined;
      this.animation?.cancel();this.animation=undefined;
@@ -73,9 +77,9 @@ class LedvanceSceneTile extends LitElement{
    const s=this.scene,t=strings(this.language),p=this.plan;
    if(!s)return nothing;
    const palette=paletteBackground(p?.colors??[]);
-   return html`<button class=${this.active?"active":""} aria-pressed=${this.active} aria-label=${s.name+(this.active?" – "+t.activeScene:"")} ?disabled=${this.disabled||!s.valid||!s.effect} @click=${()=>this.dispatchEvent(new CustomEvent("scene-select",{detail:{id:s.id},bubbles:true,composed:true}))}>
+   return html`<button class=${this.active?"active":""} aria-pressed=${this.active} aria-label=${(this.label??s.name)+" — "+sourceLabel(s,this.language)+(this.active?" – "+t.activeScene:"")} ?disabled=${this.disabled||!s.valid||!s.effect} @click=${()=>this.dispatchEvent(new CustomEvent("scene-select",{detail:{id:s.id},bubbles:true,composed:true}))}>
    <span class="preview" style=${"background:"+palette} aria-hidden="true"><span class="animation" ?hidden=${!p?.animated} style=${"background:"+flowingBackground(p?.colors??[])}></span>${this.active?html`<ha-icon class="check" icon="mdi:check"></ha-icon>`:nothing}</span>
-   <span class="body"><span class="name">${s.name}</span><span class="meta">${s.source==="user"?html`<ha-icon icon="mdi:account"></ha-icon>`:nothing}<span>${!s.valid?t.invalidScene:isDynamic(s)?t.dynamicFilter:t.staticFilter}</span></span></span>
+   <span class="body"><span class="name">${this.label??s.name}</span><span class="meta">${s.source==="user"?html`<ha-icon icon="mdi:account"></ha-icon>`:nothing}<span>${sourceLabel(s,this.language)} · ${!s.valid?t.invalidScene:isDynamic(s)?t.dynamicFilter:t.staticFilter}</span></span></span>
    </button>`;
  }
 }

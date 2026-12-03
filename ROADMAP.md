@@ -21,3 +21,5 @@
 - E2c.8: reproducible build, HACS packaging, real HA acceptance and explicit release approval.
 
 Backend 0.4.1 released and HACS installation accepted (7/7); E2c.3 consumes independent stored light attributes. Backend 0.4.2 fixes duplicate-payload identity. Keep backend unchanged for remaining editor acceptance; catalog extensions require separate approved backend work; use native HA light services and hass_ledvance scene services. No credentials in the card. Do not copy private device identifiers or logs into the repository.
+
+- Prototype 015 (E2c.5b/d): backend B03/B03a accepted at f6b0627, 52/52 live checks, 48/48 browser checks across three modes, CI 216 tests + 169 subtests. Request OEM entries only for advertised profile; legacy API-v1 request unchanged. Add independent OEM mood/flag filters and localized source labels, stable duplicate-label numbering, static hard-edge flag palettes from actual ordered DP25 blocks; retain transition-based filters and existing editors. Immutable templates copy only. CI and live acceptance pending. No merge or release.

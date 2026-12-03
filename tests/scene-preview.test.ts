@@ -13,3 +13,30 @@ describe("scene previews",()=>{
  it("filters by decoded transitions and user source independently",()=>{const a=s([b({transition:0})]),d=s([b(),b({hue:300})],"user");expect(filterScenes([a,d],"all")).toEqual([a,d]);expect(filterScenes([a,d],"static")).toEqual([a]);expect(filterScenes([a,d],"dynamic")).toEqual([d]);expect(filterScenes([a,d],"user")).toEqual([d]);});
  it("retains palette order and uses a neutral empty fallback",()=>{expect(paletteBackground(["red","blue"])).toBe("linear-gradient(90deg,red 0% 50%,blue 50% 100%)");expect(paletteBackground([])).toContain("secondary-background-color");expect(flowingBackground(["red"])).toBe("red");expect(flowingBackground([])).toContain("secondary-background-color");});
 });
+
+describe("OEM flag previews and filters",()=>{
+ it("preserves actual ordered blocks, repeated colours and black without animation",()=>{
+   const flag={...s([b({transition:1,value:0}),b({transition:1,hue:0}),b({transition:1,hue:0})],"builtin"),category:"flag"};
+   const p=previewPlan(flag)!;
+   expect(p.colors).toEqual(["rgb(0,0,0)","rgb(255,0,0)","rgb(255,0,0)"]);
+   expect(p.animated).toBe(false);expect(p.duration).toBe(0);
+   expect(isDynamic(flag)).toBe(true);
+   expect(paletteBackground(p.colors)).toBe("linear-gradient(90deg,rgb(0,0,0) 0% 33.333333333333336%,rgb(255,0,0) 33.333333333333336% 66.66666666666667%,rgb(255,0,0) 66.66666666666667% 100%)");
+ });
+ it("filters OEM categories independently of transition and user source",()=>{
+   const flag={...s([b()],"builtin"),id:"flag",category:"flag"};
+   const mood={...s([b({transition:0})],"builtin"),id:"mood",category:"mood"};
+   const user={...s([b()],"user"),category:"flag"};
+   const all=[flag,mood,user];
+   expect(filterScenes(all,"flag")).toEqual([flag]);
+   expect(filterScenes(all,"mood")).toEqual([mood]);
+   expect(filterScenes(all,"dynamic")).toEqual([flag,user]);
+   expect(filterScenes(all,"static")).toEqual([mood]);
+   expect(filterScenes(all,"user")).toEqual([user]);
+ });
+ it("keeps mood and copied-user animation behavior",()=>{
+   const mood={...s([b(),b({hue:300})],"builtin"),category:"mood"};
+   expect(previewPlan(mood)?.animated).toBe(true);
+   expect(previewPlan({...mood,source:"user",category:"flag"})?.animated).toBe(true);
+ });
+});

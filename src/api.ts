@@ -8,12 +8,13 @@ export interface SceneDescription {
   issues: { field: string; message: string; block_index: number | null; warning: boolean }[];
 }
 export interface Scene extends SceneDescription {
-  id: string; name: string; source: "tuya" | "user"; category: string; effect: string | null;
+  id: string; name: string; source: "tuya" | "user" | "builtin"; category: string; effect: string | null;
 }
 export interface Device {
   entry_id: string; device_id: string; entity_id: string | null; name: string;
   available: boolean; mode: "hybrid" | "lan_only" | "cloud_only";
   storage_available: boolean; cloud_refresh_allowed: boolean;
+  builtin_catalog_profile?: string | null;
   can_control: boolean; can_manage_scenes: boolean;
 }
 export interface SceneList {
@@ -36,7 +37,10 @@ export async function discover(hass: Hass): Promise<Device[]> {
   return result.devices;
 }
 export async function listScenes(hass: Hass, device: Device): Promise<SceneList> {
-  const result = requireV1(await hass.callWS<SceneList>({type:"hass_ledvance/scenes/list",entry_id:device.entry_id,device_id:device.device_id}));
+  // Older API-v1 backends reject unknown keys. Discovery is the capability gate.
+  const options = device.builtin_catalog_profile === "ledvance-standard-dp25-rgbw-v1"
+    ? {include_builtin:true,language:hass.language?.toLowerCase().startsWith("de")?"de":"en"} : {};
+  const result = requireV1(await hass.callWS<SceneList>({type:"hass_ledvance/scenes/list",entry_id:device.entry_id,device_id:device.device_id,...options}));
   if (!Array.isArray(result.scenes)) throw new Error("Invalid scene response");
   return result;
 }
