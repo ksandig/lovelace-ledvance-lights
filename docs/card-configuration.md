@@ -41,3 +41,5 @@ The card reads the HA scene API and entity states, refreshing locally every 30 s
 Controls are disabled when required API data, permissions or device availability are missing. Read permission does not imply control permission; shared library editing additionally requires backend management permission. Commands are serialized and errors are shown without automatically retrying writes. Check the actual light state before retrying a failed command.
 
 See [compatibility](compatibility.md).
+
+See the [screenshot gallery](images/README.md) for the inspected white, colour, library, flag and dark-theme views (original binary upload pending). The example library contains 203 scenes in LAN-only mode; the count depends on device and user library.
