@@ -56,7 +56,7 @@ describe("F13 DP25 block count",()=>{
   expect(checkedPayload(payload,result).issues).toEqual([timingWarning,blockError]);
   expect(withoutLegacyBlockCountWarning(result.issues)).toEqual([timingWarning,blockError]);
   const imported=checkedPayload(payload,result,importWarning);
-  expect(imported.issues.map(issue=>issue.message)).toEqual([timingWarning.message,errors.message,importWarning]);
+  expect(imported.issues.map(issue=>issue.message)).toEqual([timingWarning.message,blockError.message,importWarning]);
   expect(()=>importedDraft(newDraft(),imported)).toThrow();
  });
 });
