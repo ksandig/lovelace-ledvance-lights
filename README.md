@@ -60,6 +60,7 @@ See [scene editor](docs/scene-editor.md).
 - [Scene editor](docs/scene-editor.md)
 - [Compatibility and limitations](docs/compatibility.md)
 - [Practical acceptance](docs/acceptance-e2c7.md)
+- [Changelog](CHANGELOG.md)
 - [Roadmap](ROADMAP.md)
 - [Packaging acceptance](docs/e2c8c-packaging-acceptance.md)
 
@@ -67,16 +68,7 @@ Actual UI screenshots will be added from the installed card during practical acc
 
 ## Development
 
-Use Node.js 22.14.0 and npm 10.9.2:
-
-```sh
-npm ci --no-audit --no-fund
-npm test
-npm run build
-node scripts/check-package.mjs
-```
-
-The build produces dist/lovelace-ledvance-lights.js. Candidate CI verifies the single-file package, license notices, source revision and reproducibility. Candidate artifacts are not published releases.
+See the [developer guide](docs/development.md) for architecture, pinned toolchain, local build and tests, CI, reproducible packaging and candidate verification. Candidate artifacts are not published releases.
 
 ## License and support
 
