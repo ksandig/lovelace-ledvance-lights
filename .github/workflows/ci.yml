@@ -1,0 +1,33 @@
+name: Frontend CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+      - name: Verify toolchain
+        run: |
+          test "$(node --version)" = "v22.14.0"
+          test "$(npm --version)" = "10.9.2"
+          node --version
+          npm --version
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Verify installable single-file package
+        run: node scripts/check-package.mjs
+      - name: Verify lockfile unchanged
+        run: git diff --exit-code -- package-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lovelace-ledvance-lights
+          path: dist/lovelace-ledvance-lights.js
+          if-no-files-found: error

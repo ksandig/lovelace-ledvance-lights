@@ -1,0 +1,61 @@
+name: E2c.8b Reproducible build
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        replica: [a, b]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.14.0'
+      - name: Build from clean checkout
+        run: |
+          test "$(node --version)" = "v22.14.0"
+          test "$(npm --version)" = "10.9.2"
+          git rev-parse HEAD > source-revision.txt
+          npm ci --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- package-lock.json
+          grep -F "$(cat source-revision.txt)" dist/lovelace-ledvance-lights.js >/dev/null
+          (cd dist && sha256sum lovelace-ledvance-lights.js) > build.sha256
+          cat source-revision.txt build.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reproducible-${{ matrix.replica }}
+          path: |
+            dist/lovelace-ledvance-lights.js
+            source-revision.txt
+            build.sha256
+          if-no-files-found: error
+  compare:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: reproducible-a
+          path: a
+      - uses: actions/download-artifact@v4
+        with:
+          name: reproducible-b
+          path: b
+      - name: Compare independent builds
+        run: |
+          diff -u a/source-revision.txt b/source-revision.txt
+          diff -u a/build.sha256 b/build.sha256
+          (cd a/dist && sha256sum -c ../build.sha256)
+          (cd b/dist && sha256sum -c ../build.sha256)
+          cmp a/dist/lovelace-ledvance-lights.js b/dist/lovelace-ledvance-lights.js
+          cat a/source-revision.txt a/build.sha256
