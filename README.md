@@ -13,7 +13,7 @@
 
 A Home Assistant custom dashboard card for compatible lights provided by [hass-ledvance](https://github.com/ksandig/hass-ledvance). Control lights, browse native scenes and create your own effects without a separate device connection.
 
-> This documentation describes version 0.1.0. See [GitHub Releases](https://github.com/ksandig/lovelace-ledvance-lights/releases) for available versions. Manual candidate migration, rollback and HA 2026.12.0 upgrade acceptance passed; official HACS validation and managed installation passed on the reference installation. Catalog admission is a separate step.
+> This documentation describes Marketplace preparation candidate 0.1.1, based on published 0.1.0. See [GitHub Releases](https://github.com/ksandig/lovelace-ledvance-lights/releases) for available versions. Manual candidate migration, rollback and HA 2026.12.0 upgrade acceptance passed; official HACS validation and managed installation passed for 0.1.0 on the reference installation. Catalog admission is a separate step.
 
 ## Screenshots
 
@@ -40,7 +40,7 @@ A Home Assistant custom dashboard card for compatible lights provided by [hass-l
 
 ## Requirements
 
-Use the companion integration with scene API v1 and a compatible accessible light. Backend 0.5.0 is recommended for the full feature set and requires Home Assistant 2025.8.0 or later. Legacy API-v1 compatibility is intended for 0.4.1/0.4.2, but older installed releases have not been independently live-tested. OEM scenes require the new backend and supported device profile.
+Use the companion integration with scene API v1 and a compatible accessible light. Backend 0.5.0 or 0.5.1 is recommended for the full feature set and requires Home Assistant 2025.8.0 or later. Legacy API-v1 compatibility is intended for 0.4.1/0.4.2, but older installed releases have not been independently live-tested. OEM scenes require the new backend and supported device profile.
 
 See [compatibility and limitations](docs/compatibility.md).
 
@@ -93,6 +93,7 @@ See [scene editor](docs/scene-editor.md).
 - [Roadmap](ROADMAP.md)
 - [Publication and HACS acceptance](docs/e2c8f-publication-acceptance.md)
 - [Marketplace readiness](docs/e2c9-marketplace-readiness.md)
+- [Marketplace release candidate](docs/e2c9b5-release-candidate.md)
 - [Packaging acceptance](docs/e2c8c-packaging-acceptance.md)
 
 See the [screenshot gallery](docs/images/README.md) for the eight inspected original captures (all eight PNGs uploaded and Git blob IDs verified), the [practical acceptance report](docs/e2c8e-practical-acceptance.md) and [HA upgrade acceptance](docs/e2c8e-ha-upgrade.md) and [final candidate acceptance](docs/e2c8e-final-candidate-acceptance.md).
