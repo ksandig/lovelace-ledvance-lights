@@ -13,7 +13,7 @@
 
 A Home Assistant custom dashboard card for compatible lights provided by [hass-ledvance](https://github.com/ksandig/hass-ledvance). Control lights, browse native scenes and create your own effects without a separate device connection.
 
-> This documentation describes Marketplace preparation candidate 0.1.1, based on published 0.1.0. See [GitHub Releases](https://github.com/ksandig/lovelace-ledvance-lights/releases) for available versions. Manual candidate migration, rollback and HA 2026.12.0 upgrade acceptance passed; official HACS validation and managed installation passed for 0.1.0 on the reference installation. Catalog admission is a separate step.
+> This documentation describes Marketplace preparation version 0.1.1, based on published 0.1.0. See [GitHub Releases](https://github.com/ksandig/lovelace-ledvance-lights/releases) for available versions. Manual candidate migration, rollback and HA 2026.12.0 upgrade acceptance passed; official HACS validation and managed installation passed for 0.1.0 on the reference installation. Catalog admission is a separate step.
 
 ## Screenshots
 
@@ -54,12 +54,12 @@ The HACS procedure requires a published release containing `lovelace-ledvance-li
 
 1. Install and configure [hass-ledvance](https://github.com/ksandig/hass-ledvance) first.
 2. In HACS, open Custom repositories and add `https://github.com/ksandig/lovelace-ledvance-lights` as a **Dashboard** (plugin) repository.
-3. Install a published version and verify that the JavaScript module resource is registered once: `/hacsfiles/lovelace-ledvance-lights/lovelace-ledvance-lights.js`.
+3. Install a published version and verify that the JavaScript module resource is registered exactly once. Preserve the manager-selected URL: `/hacsfiles/…` or `/local/community/…`.
 4. Reload the browser and add the card to a dashboard.
 
 For manual installation, use the JavaScript from the selected compatible GitHub Release, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. <!-- ha-marketplace:exclude-end -->
 
-Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Manual migration from Prototype 017 and rollback/reinstallation passed on the reference installation. See [practical acceptance](docs/e2c8e-practical-acceptance.md).
+Keep the existing manager-selected resource URL; do not register both resource URLs. Verify the loaded build and follow the [cache troubleshooting guide](docs/troubleshooting.md) if it is stale. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Manual migration from Prototype 017 and rollback/reinstallation passed on the reference installation. See [practical acceptance](docs/e2c8e-practical-acceptance.md).
 
 ## Add a card
 
