@@ -1,12 +1,12 @@
 # Changelog
 
-## 0.1.1 — Marketplace Preparation (candidate)
+## 0.1.1 — Marketplace Preparation
 
 - Embed four original product screenshots in the README.
 - My Home Assistant installation button below status badges; Marketplace-specific README exclusion markers.
 - Record practical HACS acceptance and Marketplace visual/technical acceptance.
 - No functional changes from 0.1.0; existing compatibility, configuration and data formats remain unchanged.
-- Pending candidate acceptance and separate publication approval. Catalog admission is not implied.
+- Practical candidate acceptance R01–R16 passed after cache invalidation; publication remains subject to separate approval. Catalog admission is not implied.
 
 ## 0.1.0
 
