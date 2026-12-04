@@ -7,17 +7,13 @@
 [![Release candidate](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/release-candidate.yml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/release-candidate.yml)
 [![HACS Validation](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/hacs.yaml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/hacs.yaml)
 
+[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ksandig&repository=lovelace-ledvance-lights&category=plugin)
+
 <!-- ha-marketplace:exclude-end -->
 
 A Home Assistant custom dashboard card for compatible lights provided by [hass-ledvance](https://github.com/ksandig/hass-ledvance). Control lights, browse native scenes and create your own effects without a separate device connection.
 
 > This documentation describes version 0.1.0. See [GitHub Releases](https://github.com/ksandig/lovelace-ledvance-lights/releases) for available versions. Manual candidate migration, rollback and HA 2026.12.0 upgrade acceptance passed; official HACS validation and managed installation passed on the reference installation. Catalog admission is a separate step.
-
-<!-- ha-marketplace:exclude-start -->
-
-[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ksandig&repository=lovelace-ledvance-lights&category=plugin)
-
-<!-- ha-marketplace:exclude-end -->
 
 ## Screenshots
 
