@@ -25,10 +25,10 @@ Eight blocks were live-tested on the reference device, including black blocks. L
 
 ## Evidence and limitations
 
-See [practical acceptance](acceptance-e2c7.md), [F13](f13-colour-block-warning.md) and [packaging acceptance](e2c8c-packaging-acceptance.md). The practical acceptance includes simulated failure/legacy responses and real hardware checks; it is not universal device certification. The official HACS frontend download and validation remain pending publication of the matching JavaScript asset. Candidate artifacts are not published releases.
+See [practical acceptance](acceptance-e2c7.md), [F13](f13-colour-block-warning.md) and [packaging acceptance](e2c8c-packaging-acceptance.md). The practical acceptance includes simulated failure/legacy responses and real hardware checks; it is not universal device certification. Official HACS frontend download and validation passed for 0.1.0; the 0.1.1 managed update is a separate post-publication check. Candidate artifacts are not published releases.
 
 ## Versioned candidate acceptance
 
 The 0.1.0 card with backend 0.5.0 passed manual resource migration, three-mode regression and rollback/reinstallation on the reference installation, as reported by the project lead. The historical upstream-to-independent-repository backend migration at 0.1.0 was performed; direct upstream-to-0.5.0 migration was not separately tested. See [practical acceptance](e2c8e-practical-acceptance.md). Read-only live testing is deferred. HA 2026.12.0 automated backend compatibility and practical upgrade acceptance passed; see [upgrade report](e2c8e-ha-upgrade.md).
 
-The 0.1.1 candidate retains the 0.1.0 compatibility contract. New candidate and HACS update checks must be recorded separately; prior practical results apply to the previously tested versions.
+The 0.1.1 candidate retains the 0.1.0 compatibility contract. Practical candidate acceptance R01–R16 passed on the recorded candidate revisions; see [candidate report](e2c9b5-release-candidate.md). Managed post-publication update remains untested.
