@@ -25,3 +25,13 @@ Record the card build revision from the browser console, backend and HA versions
 Test the same light with native HA controls to distinguish card problems from backend/device issues. See [backend troubleshooting](https://github.com/ksandig/hass-ledvance/blob/faca748a8fb47f5baa20d67a087533b979993627/docs/troubleshooting.md).
 
 Report reproducible issues via [GitHub](https://github.com/ksandig/lovelace-ledvance-lights/issues) with versions/build revision, expected and actual behavior, mode, relevant redacted browser errors and screenshots if useful. Never post credentials, tokens, local keys, private device identifiers or complete HA configuration/storage. Review screenshots and console output before sharing. If an update caused the problem, follow [rollback](installation.md#rollback).
+
+## Stale build after manual replacement
+
+1. Check SHA256 of /config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js against the approved candidate. Check for an adjacent .js.gz; if present, compare its decompressed hash and back up/remove or regenerate only the stale companion. Do not assume gzip is the cause.
+2. Inspect Settings > Dashboards > Resources (or YAML). Preserve the single actual URL selected by HACS/Marketplace, whether /hacsfiles/ or /local/community/. Do not add a second registration.
+3. In the browser console fetch that exact path with a fresh query parameter and cache: 'no-store'; inspect HTTP status and search the response for '[LEDVANCE Lights] Version'. Do not execute the fetched code. Compare the response to the installed file and normal console build.
+4. If the fresh response is correct but the loaded module is old, open DevTools Network, enable Disable cache, and hard reload while DevTools is open. If necessary edit the existing resource URL to a unique version/revision query (preserve other parameters). Verify the normal console build and re-enable normal caching afterward.
+5. If the fresh response is still old, investigate the actual route, server/proxy cache and compressed companion before changing code. Do not delete backend data.
+
+The 0.1.1 candidate R10 retest passed after cache invalidation on HA 2026.12.0; Marketplace had registered /local/community/. No .gz was present at inspection. See [incident report](e2c9b5-release-candidate.md).

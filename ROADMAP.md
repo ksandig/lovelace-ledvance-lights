@@ -60,3 +60,11 @@ Backend 0.4.1 released and HACS installation accepted (7/7); E2c.3 consumes inde
 ## E2c.8f publication
 
 - Project lead authorized publication of backend 0.5.0 followed by frontend 0.1.0. E2c.8e.10 technical candidate acceptance recorded in [final report](docs/e2c8e-final-candidate-acceptance.md). Publication is confirmed only by the actual GitHub Release with matching JavaScript asset. Official HACS validation and installation acceptance remain separate post-publication gates. No production code change.
+
+## E2c.9 Marketplace
+
+- E2c.9a preflight and E2c.9b.1 planning completed. E2c.9b.2/3 approved: branding and documentation only on feature/e2c9-marketplace. See [readiness report](docs/e2c9-marketplace-readiness.md). E2c.8f practical HACS acceptance 20/20 recorded in [publication acceptance](docs/e2c8f-publication-acceptance.md). CI and visual acceptance pending. No version bump, merge, tag, release or catalog submission authorized.
+
+- E2c.9b.4a: final CI 11/11 on backend 5ca9f6d and frontend 2448643; visual acceptance 7/7 operator-reported before button repositioning. E2c.9b.5a–c approved for 0.1.1, Marketplace preparation only. See [candidate plan](docs/e2c9b5-release-candidate.md). No merge, tag, release or catalog submission authorized.
+
+- E2c.9b.5d: operator-reported R01–R16 passed after R10 cache troubleshooting. E2c.9b.5e documentation finalization approved; final CI and package checks required before separate publication approval. See [candidate report](docs/e2c9b5-release-candidate.md).
