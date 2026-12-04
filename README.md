@@ -50,7 +50,7 @@ See [compatibility and limitations](docs/compatibility.md).
 
 ## Installation
 
-Use the Home Assistant Marketplace or HACS (custom repository until catalog admission). Back up your HA configuration before migration or updates. See the [installation and migration guide](docs/installation.md).
+Install the companion integration first. Use the Home Assistant Marketplace or HACS (custom repository until catalog admission). Back up your HA configuration before migration or updates. See the [installation and migration guide](docs/installation.md).
 
 <!-- ha-marketplace:exclude-start -->
 
@@ -61,9 +61,9 @@ The HACS procedure requires a published release containing `lovelace-ledvance-li
 3. Install a published version and verify that the JavaScript module resource is registered once: `/hacsfiles/lovelace-ledvance-lights/lovelace-ledvance-lights.js`.
 4. Reload the browser and add the card to a dashboard.
 
-<!-- ha-marketplace:exclude-end -->
+For manual installation, use the JavaScript from the selected compatible GitHub Release, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. <!-- ha-marketplace:exclude-end -->
 
-For manual installation, use the JavaScript from the selected compatible GitHub Release, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Manual migration from Prototype 017 and rollback/reinstallation passed on the reference installation. See [practical acceptance](docs/e2c8e-practical-acceptance.md).
+Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Manual migration from Prototype 017 and rollback/reinstallation passed on the reference installation. See [practical acceptance](docs/e2c8e-practical-acceptance.md).
 
 ## Add a card
 
