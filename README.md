@@ -1,13 +1,35 @@
 # Lovelace LEDVANCE Lights
 
+<!-- ha-marketplace:exclude-start -->
+
 [![Frontend CI](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/ci.yml)
 [![Reproducible build](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/reproducibility.yml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/reproducibility.yml)
 [![Release candidate](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/release-candidate.yml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/release-candidate.yml)
 [![HACS Validation](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/hacs.yaml/badge.svg?branch=main)](https://github.com/ksandig/lovelace-ledvance-lights/actions/workflows/hacs.yaml)
 
+<!-- ha-marketplace:exclude-end -->
+
 A Home Assistant custom dashboard card for compatible lights provided by [hass-ledvance](https://github.com/ksandig/hass-ledvance). Control lights, browse native scenes and create your own effects without a separate device connection.
 
-> This documentation describes version 0.1.0. See [GitHub Releases](https://github.com/ksandig/lovelace-ledvance-lights/releases) for available versions. Manual candidate migration, rollback and HA 2026.12.0 upgrade acceptance passed; official HACS validation and managed installation are separate post-publication checks.
+> This documentation describes version 0.1.0. See [GitHub Releases](https://github.com/ksandig/lovelace-ledvance-lights/releases) for available versions. Manual candidate migration, rollback and HA 2026.12.0 upgrade acceptance passed; official HACS validation and managed installation passed on the reference installation. Catalog admission is a separate step.
+
+<!-- ha-marketplace:exclude-start -->
+
+[![Open in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ksandig&repository=lovelace-ledvance-lights&category=plugin)
+
+<!-- ha-marketplace:exclude-end -->
+
+## Screenshots
+
+| White mode | Scene library |
+| :---: | :---: |
+| <img src="docs/images/01-white-mode.png" width="300" alt="White light controls"> | <img src="docs/images/03-scene-library.png" width="300" alt="Scene library"> |
+
+| Basic editor | Advanced editor |
+| :---: | :---: |
+| <img src="docs/images/05-scene-editor.png" width="300" alt="Basic scene editor"> | <img src="docs/images/06-advanced-editor-1.png" width="300" alt="Advanced scene editor"> |
+
+[View the complete screenshot gallery](docs/images/README.md).
 
 ## Features
 
@@ -28,12 +50,18 @@ See [compatibility and limitations](docs/compatibility.md).
 
 ## Installation
 
+Use the Home Assistant Marketplace or HACS (custom repository until catalog admission). Back up your HA configuration before migration or updates. See the [installation and migration guide](docs/installation.md).
+
+<!-- ha-marketplace:exclude-start -->
+
 The HACS procedure requires a published release containing `lovelace-ledvance-lights.js`.
 
 1. Install and configure [hass-ledvance](https://github.com/ksandig/hass-ledvance) first.
 2. In HACS, open Custom repositories and add `https://github.com/ksandig/lovelace-ledvance-lights` as a **Dashboard** (plugin) repository.
 3. Install a published version and verify that the JavaScript module resource is registered once: `/hacsfiles/lovelace-ledvance-lights/lovelace-ledvance-lights.js`.
 4. Reload the browser and add the card to a dashboard.
+
+<!-- ha-marketplace:exclude-end -->
 
 For manual installation, use the JavaScript from the selected compatible GitHub Release, not source TypeScript. Copy it to `/config/www/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` and register `/local/community/lovelace-ledvance-lights/lovelace-ledvance-lights.js` as a JavaScript module. Do not register both resource URLs. Existing prototype installations should retain their card configuration while replacing the old resource; see the [installation and migration guide](docs/installation.md). Manual migration from Prototype 017 and rollback/reinstallation passed on the reference installation. See [practical acceptance](docs/e2c8e-practical-acceptance.md).
 
@@ -67,13 +95,19 @@ See [scene editor](docs/scene-editor.md).
 - [Practical acceptance](docs/acceptance-e2c7.md)
 - [Changelog](CHANGELOG.md)
 - [Roadmap](ROADMAP.md)
+- [Publication and HACS acceptance](docs/e2c8f-publication-acceptance.md)
+- [Marketplace readiness](docs/e2c9-marketplace-readiness.md)
 - [Packaging acceptance](docs/e2c8c-packaging-acceptance.md)
 
 See the [screenshot gallery](docs/images/README.md) for the eight inspected original captures (all eight PNGs uploaded and Git blob IDs verified), the [practical acceptance report](docs/e2c8e-practical-acceptance.md) and [HA upgrade acceptance](docs/e2c8e-ha-upgrade.md) and [final candidate acceptance](docs/e2c8e-final-candidate-acceptance.md).
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Development
 
 See the [developer guide](docs/development.md) for architecture, pinned toolchain, local build and tests, CI, reproducible packaging and candidate verification. Candidate artifacts are not published releases.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## License and support
 
