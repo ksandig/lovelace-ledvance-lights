@@ -1,6 +1,6 @@
 # Installation, updates, migration and recovery
 
-This guide describes version 0.1.0. See GitHub Releases for availability. Official HACS installation remains a separate end-to-end post-publication check. Manual migration from Prototype 017 and code/resource rollback/reinstallation passed on the reference installation. See [practical acceptance](e2c8e-practical-acceptance.md). HACS download, clean installation and full backup restore remain unverified.
+This guide describes version 0.1.0. See GitHub Releases for availability. Official HACS installation passed H01–H20 on HA 2026.12.0. Manual migration from Prototype 017 and code/resource rollback/reinstallation passed on the reference installation. See [practical acceptance](e2c8e-practical-acceptance.md). Clean installation and full backup restore remain unverified.
 
 ## Prerequisites and backup
 
@@ -63,3 +63,7 @@ Restore the previous compatible bundle and resource registration (use HACS to se
 Back up if you may reinstall. Remove card instances from dashboards or retain their YAML externally. Remove the corresponding resource registration (UI or YAML), then remove the HACS download/repository as appropriate, or delete the manually installed JS. Check whether HACS already removed the resource before removing it yourself. Reload the frontend. Removing the card does not delete backend scenes, entities, credentials or integration configuration. Uninstall the backend separately only if intended.
 
 See [troubleshooting](troubleshooting.md).
+
+## Marketplace and My Home Assistant
+
+[Open in Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=ksandig&repository=lovelace-ledvance-lights&category=plugin). Until central catalog admission, add the repository as a custom repository. Catalog admission is not yet confirmed. Existing installations must retain their configuration and a single resource registration. See [publication acceptance](e2c8f-publication-acceptance.md).
