@@ -1,10 +1,10 @@
 # Installation, updates, migration and recovery
 
-This guide describes version 0.1.0. See GitHub Releases for availability. Official HACS installation passed H01–H20 on HA 2026.12.0. Manual migration from Prototype 017 and code/resource rollback/reinstallation passed on the reference installation. See [practical acceptance](e2c8e-practical-acceptance.md). Clean installation and full backup restore remain unverified.
+This guide describes candidate 0.1.1 and published 0.1.0. See GitHub Releases for availability. Official HACS installation passed H01–H20 on HA 2026.12.0. Manual migration from Prototype 017 and code/resource rollback/reinstallation passed on the reference installation. See [practical acceptance](e2c8e-practical-acceptance.md). Clean installation and full backup restore remain unverified.
 
 ## Prerequisites and backup
 
-Install and configure [hass-ledvance](https://github.com/ksandig/hass-ledvance) first. Use a compatible accessible light and scene API v1; the backend 0.5.0 is recommended for the full feature set. See [compatibility](compatibility.md).
+Install and configure [hass-ledvance](https://github.com/ksandig/hass-ledvance) first. Use a compatible accessible light and scene API v1; the backend 0.5.0 or 0.5.1 is recommended for the full feature set. See [compatibility](compatibility.md).
 
 Before updates or migration, make a recoverable HA backup including dashboards, resources, custom components and backend storage. Retain the old JavaScript file, exact resource URL/type, dashboard card YAML and previous backend/card versions or build revisions. Keep copies outside the HA host. The card does not store user scenes independently; they reside in the backend. See the [backend installation guide](https://github.com/ksandig/hass-ledvance/blob/faca748a8fb47f5baa20d67a087533b979993627/docs/installation.md).
 
@@ -67,3 +67,5 @@ See [troubleshooting](troubleshooting.md).
 ## Marketplace and My Home Assistant
 
 [Open in Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=ksandig&repository=lovelace-ledvance-lights&category=plugin). Until central catalog admission, add the repository as a custom repository. Catalog admission is not yet confirmed. Existing installations must retain their configuration and a single resource registration. See [publication acceptance](e2c8f-publication-acceptance.md).
+
+The 0.1.1 candidate has no intended functional changes; use published 0.1.0 until the new release is separately approved and published. Candidate installation and post-publication HACS update are distinct checks.
