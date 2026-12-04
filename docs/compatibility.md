@@ -1,6 +1,6 @@
 # Compatibility
 
-This document describes version 0.1.0; see GitHub Releases for availability.
+This document describes published 0.1.0 and Marketplace preparation candidate 0.1.1; see GitHub Releases for availability.
 
 ## Backend and Home Assistant
 
@@ -8,7 +8,7 @@ The card requires the companion [hass-ledvance integration](https://github.com/k
 
 | Backend | Status |
 | --- | --- |
-| 0.5.0 | Recommended for the complete feature set, including OEM library on supported profiles |
+| 0.5.0 / 0.5.1 | Recommended for the complete feature set, including OEM library on supported profiles |
 | 0.4.1 / 0.4.2 | Legacy API-v1 compatibility intended; independent stored settings required for full light controls; no OEM library |
 | Older than 0.4.1 | Not supported as a target for full card functionality |
 | Missing or incompatible API | Controls disabled; error shown |
@@ -30,3 +30,5 @@ See [practical acceptance](acceptance-e2c7.md), [F13](f13-colour-block-warning.m
 ## Versioned candidate acceptance
 
 The 0.1.0 card with backend 0.5.0 passed manual resource migration, three-mode regression and rollback/reinstallation on the reference installation, as reported by the project lead. The historical upstream-to-independent-repository backend migration at 0.1.0 was performed; direct upstream-to-0.5.0 migration was not separately tested. See [practical acceptance](e2c8e-practical-acceptance.md). Read-only live testing is deferred. HA 2026.12.0 automated backend compatibility and practical upgrade acceptance passed; see [upgrade report](e2c8e-ha-upgrade.md).
+
+The 0.1.1 candidate retains the 0.1.0 compatibility contract. New candidate and HACS update checks must be recorded separately; prior practical results apply to the previously tested versions.
