@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, 'feature/e3-music-studio']
 permissions:
   contents: read
 jobs:
