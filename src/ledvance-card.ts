@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import { discover, listScenes, selectableDevices, canWrite, CommandGate, lightCommand, canManage, encodeScene, mutateScene, type Hass, type Device, type SceneList, type CardConfig } from "./api";
 import "./card-editor";
 import "./light-controls";
+import "./music-studio";
 import "./scene-grid";
 import "./scene-editor";
 import "./advanced-scene-editor";
@@ -19,7 +20,7 @@ class LedvanceLightsCard extends LitElement {
   declare library?: SceneList;
   declare error: string;
   declare busy: boolean;
-  declare sending:boolean;declare commandError:boolean;declare tab?:LightMode;
+  declare sending:boolean;declare commandError:boolean;declare tab?:LightMode|"music";
   declare advanced:boolean;declare draft?:SceneDraft;declare saving:boolean;declare editorError:string;
   private gate=new CommandGate();
   private configGeneration=0;
@@ -97,6 +98,7 @@ class LedvanceLightsCard extends LitElement {
     if(scene?.valid&&scene.effect)void this.command("turn_on",{effect:scene.effect});
   }
   private selectMode(mode:LightMode){
+    if(this.tab==="music")this.tab=undefined;
     const state=this.config?.entity?this.hass?.states[this.config.entity]:undefined;
     if(!state||this.sending||this.saving||this.draft)return;
     if(mode==="scene"){
@@ -119,7 +121,7 @@ class LedvanceLightsCard extends LitElement {
       if(oldHass?.language!==this.hass?.language){void this.refresh();return;}
       const previous=oldHass?.states[this.config.entity];
       const next=this.hass?.states[this.config.entity];
-      if(previous?.state!==next?.state||previous?.attributes.effect!==next?.attributes.effect||previous?.attributes.color_mode!==next?.attributes.color_mode||previous?.attributes.work_mode!==next?.attributes.work_mode){this.tab=undefined;void this.refresh();}
+      if(previous?.state!==next?.state||previous?.attributes.effect!==next?.attributes.effect||previous?.attributes.color_mode!==next?.attributes.color_mode||previous?.attributes.work_mode!==next?.attributes.work_mode){if(this.tab!=="music")this.tab=undefined;void this.refresh();}
     }
   }
   private async refresh(queue=true){
@@ -155,7 +157,7 @@ class LedvanceLightsCard extends LitElement {
     .tile{border:1px solid var(--divider-color);border-radius:12px;padding:12px;overflow-wrap:anywhere}
     .active{outline:2px solid var(--primary-color);outline-offset:-2px}
     .status{font-size:.85rem}
-    .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+    .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
     .modes button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-width:0;padding:6px 4px;overflow-wrap:anywhere;border-width:2px}
     .modes button[aria-pressed=true]{border:2px solid var(--primary-color);color:var(--primary-color)}
     .tile{text-align:left}
@@ -183,8 +185,9 @@ class LedvanceLightsCard extends LitElement {
       ${this.device&&!this.device.storage_available?html`<p role="alert">${t.noStorage}</p>`:nothing}
       ${this.device&&this.library&&!canWrite(this.device,this.library,state)&&available?html`<p>${t.permission}</p>`:nothing}
       ${this.device&&state&&((caps.white&&!restoreMode(state.attributes,"white"))||(caps.colour&&!restoreMode(state.attributes,"colour")))?html`<p role="status">${t.missingSettings}</p>`:nothing}
-      ${this.device?html`<div class="modes">${(["white","colour","scene"] as const).map(m=>html`<button aria-pressed=${mode===m} ?disabled=${disabled||(m==="white"&&(!caps.white||!restoreMode(state?.attributes??{},"white")))||(m==="colour"&&(!caps.colour||!restoreMode(state?.attributes??{},"colour")))} @click=${()=>this.selectMode(m)}><ha-icon icon=${m==="white"?"mdi:white-balance-sunny":m==="colour"?"mdi:palette":"mdi:creation"}></ha-icon>${t[m]}</button>`)}</div>`:nothing}
-      ${mode!=="scene"&&state?html`<ledvance-light-controls .attrs=${state.attributes} .mode=${mode} .language=${this.hass?.language} .disabled=${disabled||state.state!=="on"||actual!==mode} @light-command=${(e:CustomEvent)=>this.command("turn_on",e.detail)}></ledvance-light-controls>`:nothing}
+      ${this.device?html`<div class="modes">${(["white","colour","scene"] as const).map(m=>html`<button aria-pressed=${mode===m} ?disabled=${disabled||(m==="white"&&(!caps.white||!restoreMode(state?.attributes??{},"white")))||(m==="colour"&&(!caps.colour||!restoreMode(state?.attributes??{},"colour")))} @click=${()=>this.selectMode(m)}><ha-icon icon=${m==="white"?"mdi:white-balance-sunny":m==="colour"?"mdi:palette":"mdi:creation"}></ha-icon>${t[m]}</button>`)}<button aria-pressed=${mode==="music"} ?disabled=${!!this.draft||this.saving} @click=${()=>{this.tab="music";}}><ha-icon icon="mdi:music"></ha-icon>${this.hass?.language?.startsWith("de")?"Musik":"Music"}</button></div>`:nothing}
+      ${mode==="music"&&this.device?html`<ledvance-music-studio .hass=${this.hass} .device=${this.device}></ledvance-music-studio>`:nothing}
+      ${mode!=="scene"&&mode!=="music"&&state?html`<ledvance-light-controls .attrs=${state.attributes} .mode=${mode} .language=${this.hass?.language} .disabled=${disabled||state.state!=="on"||actual!==mode} @light-command=${(e:CustomEvent)=>this.command("turn_on",e.detail)}></ledvance-light-controls>`:nothing}
       ${this.draft?(this.advanced?html`<ledvance-advanced-scene-editor .hass=${this.hass} .draft=${this.draft} .language=${this.hass?.language} .disabled=${!canManage(this.device,this.library)} .pending=${this.saving} .message=${this.editorError} @draft-change=${(e:CustomEvent<SceneDraft>)=>{if(!this.saving)this.draft=e.detail;}} @draft-save=${()=>this.saveDraft()} @draft-cancel=${()=>{if(!this.saving){this.draft=undefined;this.editorError="";}}}></ledvance-advanced-scene-editor>`:html`<ledvance-scene-editor .draft=${this.draft} .language=${this.hass?.language} .disabled=${!canManage(this.device,this.library)} .pending=${this.saving} .message=${this.editorError} @draft-change=${(e:CustomEvent<SceneDraft>)=>{if(!this.saving)this.draft=e.detail;}} @draft-save=${()=>this.saveDraft()} @draft-cancel=${()=>{if(!this.saving){this.draft=undefined;this.editorError="";}}}></ledvance-scene-editor>`):mode==="scene"&&this.library?html`<ledvance-scene-grid .manage=${!this.saving&&!this.sending&&canManage(this.device,this.library)} @scene-edit=${(e:CustomEvent<EditorRequest>)=>this.openEditor(e.detail.id,e.detail.copy,e.detail.advanced)} @scene-delete=${(e:CustomEvent<{id:string}>)=>this.deleteScene(e.detail.id)} .scenes=${this.library.scenes} .activeEffect=${on&&actual==="scene"&&typeof active==="string"?active:undefined} .disabled=${disabled} .language=${this.hass?.language} @scene-select=${(e:CustomEvent<{id:string}>)=>this.selectScene(e.detail.id)}></ledvance-scene-grid>`:nothing}
     ${!this.draft&&this.editorError?html`<p role="alert">${this.editorError}</p>`:nothing}
     </ha-card>`;
