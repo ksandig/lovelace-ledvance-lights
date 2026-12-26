@@ -1,6 +1,6 @@
 import {runInNewContext} from "node:vm";
 import {afterEach,expect,it,vi} from "vitest";
-import {Player,reference,request,streamUrl} from "../src/music-player";
+import {Player,vlcIntent,reference,request,streamUrl} from "../src/music-player";
 import processor from "../src/music-worklet.js?raw";
 import type {Device,Hass} from "../src/api";
 
@@ -68,4 +68,72 @@ it.each([true,false])("returns ownership on stop, including a late start (%s)",a
   expect(p.session).toBeUndefined();
   expect(callWS).toHaveBeenCalledTimes(3);
   expect(callWS).toHaveBeenLastCalledWith({type:"hass_ledvance/music/v1/stop",session:"test"});
+});
+
+import {RadioControls} from "../src/music-session";
+
+function fakeSession(){
+  const actions=new Map<string,(()=>void)|null>();
+  const session={
+    metadata:null as object|null, playbackState:"none",
+    setActionHandler(action:string,callback:(()=>void)|null){
+      actions.set(action,callback);
+    }
+  };
+  vi.stubGlobal("navigator",{mediaSession:session});
+  vi.stubGlobal("MediaMetadata",class{constructor(data:object){Object.assign(this,data);}});
+  return {session,actions};
+}
+
+it("supports hardware pause, live resume and stop without restarting light",async()=>{
+  const {session,actions}=fakeSession();
+  vi.stubGlobal("Audio",class{
+    onplaying?:()=>void;
+    async play(){this.onplaying?.();}
+    pause(){} removeAttribute(){} load(){}
+  });
+  const callWS=vi.fn(async()=>({version:1,url:"https://radio.example.org/?private=1"}));
+  const p=new Player({callWS} as unknown as Hass);
+  p.mode="hybrid";
+  await p.play({name:"Radio",uuid:"a"});
+  expect(session.metadata).toMatchObject({title:"Radio"});
+  expect(session.playbackState).toBe("playing");
+  const stale=actions.get("pause");
+  stale?.();
+  expect(p.status).toBe("paused");
+  expect(session.playbackState).toBe("paused");
+  actions.get("play")?.();
+  await vi.waitFor(()=>expect(p.status).toBe("playing"));
+  stale?.();
+  expect(p.status).toBe("playing");
+  expect(callWS).toHaveBeenCalledTimes(2);
+  actions.get("stop")?.();
+  expect(p.status).toBe("idle");
+  expect(session.metadata).toBeNull();
+  expect(session.playbackState).toBe("none");
+  expect([...actions.values()]).toEqual([null,null,null]);
+  expect(JSON.stringify(p.events)).not.toContain("private");
+});
+
+it("leaves a replacement session alone and tolerates missing controls",()=>{
+  const {session,actions}=fakeSession();
+  const c=new RadioControls(), handler=vi.fn();
+  c.start("A",handler,handler,handler);
+  const next=session.metadata={title:"Another app"};
+  actions.get("stop")?.();
+  c.clear();
+  expect(handler).not.toHaveBeenCalled();
+  expect(session.metadata).toBe(next);
+  vi.stubGlobal("navigator",{});
+  c.start("B",handler,handler,handler);
+  c.pause();
+  c.clear();
+});
+
+
+it("pins the Android handoff to VLC and excludes intent fragments",()=>{
+  expect(vlcIntent("https://radio.example.org/live?a=1&b=2")).toBe(
+    "intent://radio.example.org/live?a=1&b=2#Intent;scheme=https;action=android.intent.action.VIEW;type=audio/*;package=org.videolan.vlc;end");
+  for(const url of ["intent://evil","file:///local","https://radio.example.org/#Intent;package=other;end",
+    "https://radio.example.org/#","https://a:b@radio.example.org/"])expect(()=>vlcIntent(url)).toThrow();
 });

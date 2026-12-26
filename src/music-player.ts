@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import type {Device,Hass} from "./api";
+import {RadioControls} from "./music-session";
 import processor from "./music-worklet.js?raw";
 
 export type Station = {name:string; id?:string; uuid?:string};
@@ -13,6 +14,14 @@ export function streamUrl(raw:string) {
   if (!["http:","https:"].includes(url.protocol) || url.username || url.password || url.port || url.hash)
     throw Error("Invalid URL");
   return url.href;
+}
+// Only the already resolved media URL may supply the data part of this intent.
+export function vlcIntent(raw:string){
+  const url=streamUrl(raw);
+  if(url.includes("#"))throw Error("Invalid stream fragment");
+  const scheme=url.split(":")[0];
+  return "intent:"+url.slice(scheme.length+1)+"#Intent;scheme="+scheme+
+    ";action=android.intent.action.VIEW;type=audio/*;package=org.videolan.vlc;end";
 }
 export async function request<T>(hass:Hass, action:string, args:Record<string,unknown>={}):Promise<T> {
   const result = await hass.callWS<T & {version:number}>({...args,type:"hass_ledvance/music/v1/"+action});
@@ -31,6 +40,21 @@ export class Player extends EventTarget {
   entity?:string;
   busy=false;
   warning="" as ""|"light"|"restore"|"lost"|"busy"|"blocked";
+  private controls=new RadioControls();
+  readonly events:string[]=[];
+  private origin=0;
+  record(event:string){
+    const media=this.media;
+    const time=media?Math.round(media.currentTime):"-";
+    const context=this.context?.state??"-";
+    this.events.push([Math.round((Date.now()-this.origin)/1000)+"s",event,this.mode,
+      this.session?"light":"radio",context,"t="+time].join(" "));
+    if(this.events.length>24)this.events.shift();
+  }
+  get externalLink(){
+    if(this.status!=="playing"||!this.media?.src||this.session||this.busy)return;
+    try{return vlcIntent(this.media.src);}catch{return;}
+  }
   private media?:HTMLAudioElement;
   private context?:AudioContext;
   private gain?:GainNode;
@@ -58,6 +82,8 @@ export class Player extends EventTarget {
     this.context=undefined;this.gain=undefined;
   }
   stop(status:Status="idle"){
+    if(this.media)this.record(status);
+    if(status==="paused")this.controls.pause();else this.controls.clear();
     this.release();
     if(this.warning==="blocked")this.warning="";
     this.status=status;
@@ -67,25 +93,38 @@ export class Player extends EventTarget {
   async play(station:Station){
     this.stop("connecting");
     this.station=station;
+    this.origin=Date.now();
+    this.events.length=0;
     const token=this.epoch, media=this.media=new Audio();
     const direct=this.mode==="direct";
     const fail=()=>{if(token===this.epoch)this.stop("failed");};
-    this.deadline=setTimeout(fail,20000);
-    media.onerror=media.onended=fail;
+    const trace=(event:string)=>{if(token===this.epoch)this.record(event);};
+    const timeout=()=>{trace("timeout");fail();};
+    this.deadline=setTimeout(timeout,20000);
+    media.onerror=()=>{trace("error-"+media.error?.code);fail();};
+    media.onended=()=>{trace("ended");fail();};
+    media.onstalled=()=>trace("stalled");
     media.onpause=()=>{if(token===this.epoch && this.status==="playing")this.stop("paused");};
     media.onwaiting=()=>{
       if(token!==this.epoch)return;
-      this.status="connecting";clearTimeout(this.deadline);this.deadline=setTimeout(fail,20000);this.notify();
+      trace("waiting");
+      this.status="connecting";clearTimeout(this.deadline);this.deadline=setTimeout(timeout,20000);this.notify();
     };
     media.onplaying=()=>{
       if(token!==this.epoch)return;
-      clearTimeout(this.deadline);this.status="playing";this.notify();
+      trace("playing");
+      clearTimeout(this.deadline);this.status="playing";
+      this.controls.start(station.name,
+        ()=>{if(this.status==="paused")this.resume();},
+        ()=>this.stop("paused"),()=>this.stop());
+      this.notify();
     };
     this.notify();
     try {
       if(direct){
         media.crossOrigin="anonymous";
         const ctx=this.context=new AudioContext({sampleRate:22050});
+        ctx.onstatechange=()=>trace("context");
         await ctx.resume();
         if(token!==this.epoch)return;
         const script=URL.createObjectURL(new Blob([processor],{type:"text/javascript"}));
@@ -184,7 +223,15 @@ export class Player extends EventTarget {
 
 let player:Player|undefined;
 export function getPlayer(hass:Hass) {
-  if(!player){player=new Player(hass);window.addEventListener("pagehide",()=>player?.stop());}
+  if(!player){
+    player=new Player(hass);
+    window.addEventListener("pagehide",()=>{player?.record("pagehide");player?.stop();});
+    document.addEventListener("visibilitychange",()=>{
+      if(!player?.station)return;
+      player.record(document.visibilityState);
+      player.notify();
+    });
+  }
   player.hass=hass;
   return player;
 }

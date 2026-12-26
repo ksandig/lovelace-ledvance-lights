@@ -129,6 +129,7 @@ class MusicStudio extends LitElement {
       blocked:t("Zum Starten erneut Play drücken.","Press play again to start."),"":""};
     const label=playing?t("Pause","Pause"):t("Abspielen","Play");
     const supported=this.targets.some(d=>d.entry_id===this.device.entry_id&&d.device_id===this.device.device_id);
+    const external=/Android/i.test(navigator.userAgent)?p.externalLink:undefined;
     const mine=!p.session||p.entity===this.device.entity_id;
     return html`<section class="deck">
       <div class="row">
@@ -149,6 +150,14 @@ class MusicStudio extends LitElement {
           @change=${(e:Event)=>{p.stop();p.mode=(e.target as HTMLSelectElement).value as "direct"|"hybrid";p.notify();}}>
           <option value="direct" ?selected=${p.mode==="direct"}>Direct</option>
           <option value="hybrid" ?selected=${p.mode==="hybrid"}>Hybrid</option></select></div>
+      ${external?html`<details class="external">
+        <summary>${t("Hintergrundwiedergabe mit VLC","Background playback with VLC")}</summary>
+        <p>${t("Nur Radio. Übergibt die Stream-URL an VLC auf diesem Gerät und stoppt die Wiedergabe hier. VLC muss installiert sein. Zum Beenden VLC verwenden.",
+          "Radio only. Shares the stream URL with VLC on this device and stops local playback. Requires VLC. Stop playback in VLC.")}</p>
+        <a href=${external} referrerpolicy="no-referrer" @click=${(e:MouseEvent)=>{
+          if(p.externalLink!==external){e.preventDefault();return;}
+          p.record("vlc");p.stop();
+        }}>${t("In VLC öffnen","Open in VLC")}</a></details>`:nothing}
     </section>
     ${this.open&&this.library?this.stations():nothing}
     ${this.loading?html`<progress></progress>`:nothing}
@@ -162,6 +171,8 @@ class MusicStudio extends LitElement {
        @change=${async(e:Event)=>{const select=e.target as HTMLSelectElement;await p.selectProfile(select.value);select.value=p.profile;}}>
        ${this.profiles.map(s=>html`<option value=${s.id} ?selected=${s.id===p.profile}>${s.name}</option>`)}</select>
     </div>
+    ${p.events.length?html`<details @toggle=${this.refresh}><summary>${t("Wiedergabeprotokoll","Playback log")}</summary>
+      <pre>${p.events.join("\n")}</pre></details>`:nothing}
     ${p.warning?html`<p role="alert">${warnings[p.warning]}</p>`:nothing}`;
   }
   static styles=css`
@@ -183,6 +194,8 @@ class MusicStudio extends LitElement {
     .results{max-height:232px;overflow-y:auto}.station{border-bottom:1px solid var(--divider-color)}
     .station button{border:0;text-align:left;justify-content:flex-start}.star{color:#d69000}
     p{margin:8px 0;color:var(--secondary-text-color)}[role=alert]{color:var(--error-color)}
+    details{margin-top:12px;color:var(--secondary-text-color)}summary{cursor:pointer;padding:8px 0}pre{white-space:pre-wrap;font-size:12px}
+    .external{margin:0}.external a{display:block;color:var(--accent);padding:12px 0}
     :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   `;
 }
